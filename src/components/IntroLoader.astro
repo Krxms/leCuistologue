@@ -1,0 +1,16 @@
+---
+import "../styles/intro-loader.css";
+// Logo animé (motion design) généré par scripts/generer-logo-anime.mjs : servi comme image, mis en cache,
+// rien dans le HTML des pages. L'animation est contenue dans le SVG (CSS interne, sans JavaScript).
+import logoAnime from "../assets/intro/logo-anime.svg?url";
+---
+
+{/*
+  Écran d'accueil : le logo se construit (pétales portés par le vent, assiette, couverts, texte posé avec un
+  rebond), puis l'écran s'efface en fondu vers la page (≈ 2,5 s au total). Pas de fondu à l'apparition : l'écran
+  est là dès le premier affichage. Une fois par visite (script en tête de page, BaseLayout.astro) ; absent si
+  l'utilisateur préfère réduire les animations. Décoratif : invisible pour les lecteurs d'écran, transparent aux clics.
+*/}
+<div class="intro" aria-hidden="true">
+  <img src={logoAnime} alt="" class="intro__logo" width="1410" height="870" decoding="async" fetchpriority="high" />
+</div>

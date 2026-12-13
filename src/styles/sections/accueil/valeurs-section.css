@@ -93,16 +93,39 @@
   gap: 1.5rem;
 }
 
+/* Bulles des valeurs : quatre formes cousines, chacune la sienne (la 1re reprend la bulle d'origine, card-1.svg),
+   dessinées en vecteur inline (pas de requête, nettes à toute taille). Fond crème presque opaque pour se détacher
+   un peu du bandeau. Le bord irrégulier vient des filtres communs (BaseLayout.astro), un tirage différent par bulle
+   (-a / -c / -b / -d : grain, amplitude et graine distincts), appliqué en pixels écran sur ::before. */
 .valeurs__card {
+  --bulle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 246' preserveAspectRatio='none'%3E%3Cpath fill='%23FBF8F7' fill-opacity='.93' d='M18.5 20.1C-10.1 54.1 21 192.3 46.2 220.8C47.8 222.6 49.7 223.9 51.9 224.8C115.2 253.1 293.1 232.1 342 223.3C407.7 211.5 394.5 137.5 376.2 79.6C365 43.9 330.2 20.3 292.8 18.8C157.5 13.4 39.9-5.3 18.5 20.1Z'/%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
   width: clamp(320px, 22vw, 360px);
+  aspect-ratio: 384 / 232;
   flex-shrink: 1;
-  background-image: var(--card-bg);
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
+.valeurs__card:nth-child(2) { --bulle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 246' preserveAspectRatio='none'%3E%3Cpath fill='%23FBF8F7' fill-opacity='.93' d='M24 40C46 14 120 22 190 30C260 38 340 8 376 28C398 42 396 120 390 168C386 204 368 232 320 238C240 246 120 236 60 228C24 223 6 196 6 150C6 100 8 58 24 40Z'/%3E%3C/svg%3E"); }
+.valeurs__card:nth-child(3) { --bulle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 246' preserveAspectRatio='none'%3E%3Cpath fill='%23FBF8F7' fill-opacity='.93' d='M14 26C30 6 120 4 210 6C300 8 366 14 388 44C400 62 396 140 384 196C378 226 340 240 290 236C230 230 180 246 110 242C50 239 18 228 12 190C6 150 4 60 14 26Z'/%3E%3C/svg%3E"); }
+.valeurs__card:nth-child(4) { --bulle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 246' preserveAspectRatio='none'%3E%3Cpath fill='%23FBF8F7' fill-opacity='.93' d='M40 22C90 4 300 6 352 22C390 34 398 90 394 140C390 196 370 236 300 240C220 244 140 246 80 236C30 228 6 196 6 140C6 80 10 34 40 22Z'/%3E%3C/svg%3E"); }
+
+.valeurs__card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bulle) center / 100% 100% no-repeat;
+  filter: url(#bord-irregulier-a);
+  pointer-events: none;
+}
+
+.valeurs__card:nth-child(2)::before { filter: url(#bord-irregulier-c); }
+.valeurs__card:nth-child(3)::before { filter: url(#bord-irregulier-b); }
+.valeurs__card:nth-child(4)::before { filter: url(#bord-irregulier-d); }
 
 .valeurs__card-inner {
   padding: 1.9rem 2.2rem;
@@ -213,38 +236,22 @@
     display: none;
   }
 
-  /* Bulles : rectangles droits en aplat translucide (crème des cartes desktop, #FBF8F7, à 55 %), au bord
-     légèrement irrégulier. L'aplat est porté par ::before et passé dans un filtre SVG de déplacement
-     (#bord-irregulier-a / -b, définis dans BaseLayout.astro) : seul le contour tremble, le texte reste net
-     et les côtés restent droits. Hauteur libre : le ratio inline est neutralisé. */
+  /* Bulles : mêmes formes et bords que sur desktop (::before, règles générales plus haut), étirées à la
+     carte. Proportions desktop (la carte grandit si le texte l'exige) ; largeur plafonnée à 22rem pour que la
+     bulle ne s'étire pas en bandeau sur les grands mobiles. */
   .valeurs__card {
     position: relative;
     isolation: isolate;
-    flex: 0 0 100%;
+    flex: 0 0 min(100%, 22rem);
     width: auto;
     max-width: none;
-    min-height: 11.5rem;
-    aspect-ratio: auto !important;
+    aspect-ratio: 384 / 232;
     scroll-snap-align: center;
     background-image: none;
   }
 
-  .valeurs__card::before {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    z-index: -1;
-    border-radius: 10px;
-    background-color: rgb(251 248 247 / 0.55);
-    filter: url(#bord-irregulier-a);
-  }
-
-  .valeurs__card:nth-child(even)::before {
-    filter: url(#bord-irregulier-b);
-  }
-
   .valeurs__card-inner {
-    padding: 2rem 1.75rem;
+    padding: 2rem 2rem;
   }
 
   .valeurs__card-title {

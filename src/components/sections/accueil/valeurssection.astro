@@ -6,22 +6,13 @@ import { Image } from "astro:assets";
 // extraites de bandeauValeurs.webp (55 Ko, conservé en source) avec le voile de la bande déjà appliqué.
 import poivron from "../../../assets/accueil/valeurs/bandeau-poivron.webp";
 import passoire from "../../../assets/accueil/valeurs/bandeau-passoire.webp";
-import card1 from "../../../assets/accueil/valeurs/card-1.svg";
-import card2 from "../../../assets/accueil/valeurs/card-2.svg";
-import card3 from "../../../assets/accueil/valeurs/card-3.svg";
-import card4 from "../../../assets/accueil/valeurs/card-4.svg";
 
 import { getAccueil } from "../../../lib/contenu";
 
-// Titres et textes : éditables dans WordPress (page Accueil, voir lib/contenu.ts). Fonds et cadrages : mise en page, fixes.
+// Titres et textes : éditables dans WordPress (page Accueil, voir lib/contenu.ts).
+// Fond des bulles : une seule forme en CSS (valeurs-section.css) ; « flip » décale le texte des cartes retournées.
 const { valeurs: contenu } = (await getAccueil());
-const cadres = [
-  { bg: card1.src, ratio: "384 / 232", flip: false },
-  { bg: card2.src, ratio: "382 / 232", flip: true },
-  { bg: card3.src, ratio: "391 / 232", flip: false },
-  { bg: card4.src, ratio: "415 / 232", flip: true },
-];
-const valeurs = contenu.bulles.map((bulle, i) => ({ ...bulle, ...cadres[i] }));
+const valeurs = contenu.bulles.map((bulle, i) => ({ ...bulle, flip: i % 2 === 1 }));
 ---
 
 <section class="valeurs">
@@ -37,11 +28,7 @@ const valeurs = contenu.bulles.map((bulle, i) => ({ ...bulle, ...cadres[i] }));
     <div class="valeurs__grid sr-group" role="list">
       {
         valeurs.map((valeur) => (
-          <div
-            role="listitem"
-            class="valeurs__card"
-            style={`--card-bg:url(${valeur.bg}); aspect-ratio:${valeur.ratio};`}
-          >
+          <div role="listitem" class="valeurs__card">
             <div class:list={["valeurs__card-inner", { "valeurs__card-inner--flip": valeur.flip }]}>
               <p class="valeurs__card-title">{valeur.titre}</p>
               <p class="valeurs__card-text">{valeur.texte}</p>

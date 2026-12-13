@@ -1,0 +1,49 @@
+/* Écran d'accueil (IntroLoader.astro).
+   L'écran crème est affiché d'emblée (pas de fondu d'entrée) ; le logo se construit dans le SVG animé
+   (src/assets/intro/logo-anime.svg, ~2 s). Ensuite, fondu progressif vers la page : le logo s'éloigne à peine
+   et s'efface, le fond suit en douceur.
+   Calendrier : construction 0–1,6 s, départ du logo 1,72–2,27 s, fondu du fond 1,8–2,6 s (départ souple, léger ralentissement à l'arrivée). Aucune dépendance à
+   JavaScript ni au chargement : l'écran disparaît toujours au bout de ~2,6 s. */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background-color: var(--color-cream);
+  pointer-events: none;
+  animation: intro-sortie 0.8s cubic-bezier(0.35, 0.45, 0.35, 1) 1.8s forwards;
+}
+
+/* Le SVG a des marges (trajectoires des pétales) : le logo lui-même occupe ~72 % de la largeur de l'image. */
+.intro__logo {
+  width: clamp(260px, 28vw, 360px);
+  height: auto;
+  animation: intro-depart 0.55s cubic-bezier(0.33, 1, 0.68, 1) 1.72s forwards;
+}
+
+@keyframes intro-depart {
+  to {
+    opacity: 0;
+    scale: 1.035;
+  }
+}
+
+@keyframes intro-sortie {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Déjà vu pendant cette visite (classe posée en tête de page) ou animations réduites : pas d'écran d'accueil. */
+.sans-intro .intro {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}

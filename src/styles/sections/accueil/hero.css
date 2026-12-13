@@ -25,6 +25,13 @@
   .hero {
     height: calc(118dvh - var(--header-height));
   }
+
+  /* La hero dépasse l'écran de 18 % de sa hauteur : sans correction, le bloc centré laissait plus d'air sous la
+     barre de navigation que sous les boutons. Cette marge basse recentre le bloc (avis → boutons) dans la partie
+     visible : même écart barre de navigation → avis et boutons → bas de l'écran, quelle que soit la fenêtre. */
+  .hero__content {
+    padding-bottom: calc(18dvh - 1.25rem);
+  }
 }
 
 /* Grands écrans : dimensions figées à leur valeur à 1920px. */
@@ -159,7 +166,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.9rem;
-  margin: 0 0 1.25rem;
+  /* Rapproché du surtitre (zone) qui suit. */
+  margin: 0 0 0.6rem;
   font-family: var(--font-display);
   font-size: clamp(0.85rem, 1vw, 1rem);
   font-weight: 600;
@@ -210,16 +218,17 @@
 }
 
 /* Première ligne du H1 : métier + zone, en petit au-dessus du titre (lisible par Google et les assistants, discret visuellement). */
+/* Surtitre (métier + zone) : une seule ligne, courte (≈ 460 px max), lettres resserrées. */
 .hero__title > .hero__kicker {
   display: block;
-  max-width: 34rem;
+  max-width: none;
   margin-bottom: 0.9rem;
-  white-space: normal;
+  white-space: nowrap;
   font-family: var(--font-body);
-  font-size: clamp(0.8rem, 0.95vw, 0.95rem);
+  font-size: clamp(0.75rem, 0.8vw, 0.84rem);
   font-weight: 600;
   line-height: 1.45;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   color: var(--color-ink-soft);
 }
 
@@ -413,12 +422,15 @@
     letter-spacing: 0em;
   }
 
-  /* Même largeur que la première ligne du titre (« UNE FAÇON »), centrée. */
+  /* Mobile : une ligne demanderait ~9 px de texte, illisible ; deux lignes équilibrées, même largeur que la
+     première ligne du titre (« UNE FAÇON »), centrées. */
   .hero__title > .hero__kicker {
     max-width: 17.1rem;
     margin-inline: auto;
+    white-space: normal;
+    text-wrap: balance;
     font-size: 0.72rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
   }
 
   .hero__description {

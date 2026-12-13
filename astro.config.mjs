@@ -78,6 +78,9 @@ export default defineConfig({
       },
       scriptDirective: {
         resources: ["'self'", "https://www.googletagmanager.com", "https://challenges.cloudflare.com"],
+        // Script en ligne de BaseLayout.astro (écran d'accueil une fois par visite) : Astro ne hache pas les scripts
+        // is:inline, son empreinte est donc déclarée ici. À recalculer si ce script change d'un seul caractère.
+        hashes: ["sha256-KCnh6Ps5orIAubllr1oNdzi5zhkDacwIrFJR85FNCdI="],
       },
     },
   },

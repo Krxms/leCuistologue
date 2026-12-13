@@ -6,6 +6,7 @@ import "../styles/cookie-consent.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CookieConsent from "../components/CookieConsent.astro";
+import IntroLoader from "../components/IntroLoader.astro";
 import { site } from "../lib/site-data";
 
 interface Props {
@@ -74,6 +75,8 @@ const schemas = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {/* Écran d'accueil une seule fois par visite : dès la 2e page, la classe le masque avant le premier affichage. */}
+    <script is:inline>try{if(sessionStorage.getItem("cuisto-intro"))document.documentElement.classList.add("sans-intro");else sessionStorage.setItem("cuisto-intro","1")}catch(e){}</script>
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
@@ -131,6 +134,7 @@ const schemas = [
     ))}
   </head>
   <body class="bg-cream text-ink">
+    <IntroLoader />
     {/* Filtres du bord irrégulier (classe .bord-irregulier, global.css) : deux tirages pour varier d'un bloc à l'autre. */}
     <svg class="filtres-svg" width="0" height="0" aria-hidden="true" focusable="false">
       <filter id="bord-irregulier-a" x="-5%" y="-5%" width="110%" height="110%">
@@ -140,6 +144,15 @@ const schemas = [
       <filter id="bord-irregulier-b" x="-5%" y="-5%" width="110%" height="110%">
         <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="23" result="bruit" />
         <feDisplacementMap in="SourceGraphic" in2="bruit" scale="8" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      {/* Variantes plus marquées (bulles des valeurs) : ondulation plus large (-c) ou grain plus fin (-d). */}
+      <filter id="bord-irregulier-c" x="-6%" y="-6%" width="112%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="41" result="bruit" />
+        <feDisplacementMap in="SourceGraphic" in2="bruit" scale="11" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="bord-irregulier-d" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" seed="83" result="bruit" />
+        <feDisplacementMap in="SourceGraphic" in2="bruit" scale="9" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
     <Header />
