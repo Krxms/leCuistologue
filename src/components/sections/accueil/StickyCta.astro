@@ -1,0 +1,50 @@
+---
+import "../../../styles/sections/accueil/sticky-cta.css";
+import { site } from "../../../lib/site-data";
+---
+
+{/* Mobile uniquement (90 % des visites) : apparaît une fois le hero dépassé, s'efface quand l'appel à l'action de fin de page
+    ou le pied de page est visible, et tant que le bandeau cookies est ouvert. Aucune dépendance, ≈ 1 Ko de script. */}
+<div class="sticky-cta" id="sticky-cta" aria-hidden="true">
+  <a href="/contact/" class="sticky-cta__btn sticky-cta__btn--primary" tabindex="-1">Demander un devis</a>
+  <a href={site.phone.href} class="sticky-cta__btn sticky-cta__btn--call" tabindex="-1" aria-label={`Appeler le ${site.phone.display}`}>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" />
+    </svg>
+    <span>Appeler</span>
+  </a>
+</div>
+
+<script>
+  const barre = document.getElementById("sticky-cta");
+  const hero = document.querySelector(".hero");
+  const fin = [document.querySelector(".zone-intervention__actions"), document.querySelector(".footer")].filter(Boolean) as Element[];
+  const banniere = document.getElementById("cookie-banner");
+  const mobile = window.matchMedia("(max-width: 767px)");
+
+  if (barre && hero) {
+    let apresHero = false;
+    const finVisible = new Set<Element>();
+
+    const majVisibilite = () => {
+      const visible = mobile.matches && apresHero && finVisible.size === 0 && (!banniere || banniere.hidden);
+      barre.classList.toggle("is-visible", visible);
+      barre.setAttribute("aria-hidden", String(!visible));
+      barre.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", visible ? "0" : "-1"));
+    };
+
+    new IntersectionObserver(([entree]) => {
+      apresHero = !entree.isIntersecting && entree.boundingClientRect.top < 0;
+      majVisibilite();
+    }).observe(hero);
+
+    const obsFin = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => (e.isIntersecting ? finVisible.add(e.target) : finVisible.delete(e.target)));
+      majVisibilite();
+    });
+    fin.forEach((el) => obsFin.observe(el));
+
+    if (banniere) new MutationObserver(majVisibilite).observe(banniere, { attributes: true, attributeFilter: ["hidden"] });
+    mobile.addEventListener("change", majVisibilite);
+  }
+</script>

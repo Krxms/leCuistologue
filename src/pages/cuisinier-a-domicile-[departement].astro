@@ -1,7 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ZoneDepartement from "../components/sections/zone/ZoneDepartement.astro";
+import Temoignages from "../components/sections/accueil/temoignages.astro";
 import { site } from "../lib/site-data";
+import { getFormules } from "../lib/contenu";
+import { fetchGoogleReviews } from "../lib/googleReviews";
 
 export function getStaticPaths() {
   return site.areas.map((area) => ({
@@ -12,6 +15,18 @@ export function getStaticPaths() {
 
 const { area } = Astro.props;
 const url = `${site.url}/cuisinier-a-domicile-${area.slug}/`;
+
+// Avis Google (preuve sociale locale) : mêmes avis que l'accueil, un seul appel Places par build (voir googleReviews.ts).
+const resumeAvis = await fetchGoogleReviews();
+
+// « {prixMin} » de la meta description : plus petit prix par session après crédit d'impôt, lu sur les formules.
+const formules = await getFormules();
+const prixReduits = formules.flatMap((f) => [f.ponctuelle.prixReduit, f.routine.prixReduit]);
+const prixMin = prixReduits.sort(
+  (a, b) => parseFloat(a.replace(/[^\d,]/g, "").replace(",", ".")) - parseFloat(b.replace(/[^\d,]/g, "").replace(",", ".")),
+)[0];
+const description = prixMin ? area.metaDesc.replace("{prixMin}", prixMin) : area.metaDesc.replace(/,? dès \{prixMin\}[^.]*/, "");
+const seoTitle = "seoTitle" in area && area.seoTitle ? area.seoTitle : `Cuisinier à domicile dans ${area.prep} (${area.code}) | Le Cuistologue`;
 
 const serviceJsonLd = {
   "@context": "https://schema.org",
@@ -36,9 +51,10 @@ const breadcrumbJsonLd = {
 
 <BaseLayout
   title={`Cuisinier à domicile dans ${area.prep}`}
-  seoTitle={`Cuisinier à domicile dans ${area.prep} (${area.code}) | Le Cuistologue`}
-  description={area.metaDesc}
+  seoTitle={seoTitle}
+  description={description}
   jsonLd={[serviceJsonLd, breadcrumbJsonLd]}
 >
   <ZoneDepartement area={area} />
+  <Temoignages resume={resumeAvis} />
 </BaseLayout>

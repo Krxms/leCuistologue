@@ -1,0 +1,40 @@
+---
+import "../../../styles/sections/faq/faq-accordion.css";
+import "../../../styles/sections/accueil/faq-accueil.css";
+import { getFaq } from "../../../lib/contenu";
+
+// Quatre questions décisives reprises de la FAQ (WordPress) : fonctionnement, prix, courses, batch cooking.
+// Repérées par mots-clés pour survivre à une reformulation ; à défaut, les premières questions de la FAQ.
+const faq = await getFaq();
+const cibles = [/comment fonctionne/i, /combien co[uû]te/i, /fait les courses/i, /batch cooking/i];
+const choisies = cibles
+  .map((motif) => faq.find((item) => motif.test(item.q)))
+  .filter((item): item is (typeof faq)[number] => Boolean(item));
+const questions = (choisies.length >= 3 ? choisies : faq).slice(0, 4);
+---
+
+{questions.length > 0 && (
+  <section class="faq-accueil" aria-labelledby="faq-accueil-titre">
+    <div class="faq-accordion">
+      <div class="faq-accordion__header">
+        <h2 class="faq-accordion__title sr" id="faq-accueil-titre">Vos questions, en bref</h2>
+      </div>
+
+      <div class="faq-accordion__grid">
+        {questions.map((item) => (
+          <details class="faq-accordion__item bord-irregulier sr" name="faq-accueil">
+            <summary class="faq-accordion__question">
+              <span class="faq-accordion__question-text">{item.q}</span>
+              <span class="faq-accordion__icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-accordion__answer" set:html={item.html} />
+          </details>
+        ))}
+      </div>
+
+      <p class="faq-accueil__more">
+        <a href="/faq/">Toutes les questions fréquentes</a>
+      </p>
+    </div>
+  </section>
+)}

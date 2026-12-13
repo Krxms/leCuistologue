@@ -119,7 +119,19 @@
       else if (href.startsWith("mailto:")) type = "email";
       else if (href.startsWith("/reserver")) type = "reservation";
       else if (href.startsWith("/contact") || lien.classList.contains("zone__cta")) type = "devis";
-      if (type) (window as any).gtag?.("event", "contact_click", { type_contact: type });
+      if (!type) return;
+      // Emplacement du clic (barre mobile, en-tête, section…) : mesure quel appel à l'action convertit.
+      const zone = lien.closest(".sticky-cta, header, footer, section");
+      const emplacement = !zone
+        ? "autre"
+        : zone.matches(".sticky-cta")
+          ? "barre_mobile"
+          : zone.matches("header")
+            ? "entete"
+            : zone.matches("footer")
+              ? "pied_de_page"
+              : (zone.className.split(" ")[0] || zone.id || "section");
+      (window as any).gtag?.("event", "contact_click", { type_contact: type, emplacement });
     });
   }
 

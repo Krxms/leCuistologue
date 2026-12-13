@@ -1,5 +1,7 @@
 ---
-import logo from "../assets/navbar/logo.svg";
+import { Image } from "astro:assets";
+// Logo en raster dimensionné (≈ 131 px affichés, 3 densités) : le SVG d'origine pèse 118 Ko pour un logo de barre de navigation.
+import logo from "../assets/navbar/logo-raster.png";
 
 const navLinks = [
   { label: "Accueil", href: "/" },
@@ -17,7 +19,17 @@ const currentPath = Astro.url.pathname;
 
 <header class="navbar" id="site-navbar">
   <div class="navbar__brand">
-    <a href="/"><img src={logo.src} width={logo.width} height={logo.height} alt="Le Cuistologue" class="navbar__logo" /></a>
+    <a href="/" aria-label="Le Cuistologue, retour à l'accueil">
+      <Image
+        src={logo}
+        alt="Le Cuistologue"
+        class="navbar__logo"
+        widths={[131, 262, 393]}
+        sizes="131px"
+        loading="eager"
+        decoding="async"
+      />
+    </a>
   </div>
 
   <nav class="navbar__links">

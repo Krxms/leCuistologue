@@ -1,8 +1,8 @@
 .pricing {
   display: flex;
   justify-content: center;
-  /* flex-start plutôt que stretch : ouvrir la liste d'une carte n'étire pas les deux autres. */
-  align-items: flex-start;
+  /* Cartes de même hauteur : les boutons s'alignent sur une même ligne. */
+  align-items: stretch;
   gap: 2rem;
   padding: 2.5rem 3.3% 4rem;
   flex-wrap: wrap;
@@ -16,223 +16,221 @@
   }
 }
 
+/* Carte formule : lecture en 3 temps. 1) Nom. 2) Prix après crédit d'impôt en grand (le prix avant crédit d'impôt
+   reste affiché, jamais barré : tout le monde n'y est pas éligible). 3) Pour qui (plats, personnes, durée), puis l'action.
+   Les CTA s'alignent en bas des cartes (flex + margin-top:auto). */
 .pricing-card {
   position: relative;
+  display: flex;
   width: 30%;
-  min-width: 320px;
+  min-width: 300px;
+  max-width: 380px;
   border-radius: 20px;
   background-color: #fdfbfa;
-  border: 1px solid rgba(37, 61, 74, 0.06);
+  border: 1px solid rgb(37 61 74 / 0.08);
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 8px 24px rgba(0, 0, 0, 0.06),
-    0 20px 40px rgba(0, 0, 0, 0.04);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px rgb(0 0 0 / 0.05);
+  transition: translate 0.35s var(--cta-ease), box-shadow 0.35s var(--cta-ease);
 }
 
 .pricing-card:hover {
-  transform: translateY(-4px);
+  translate: 0 -3px;
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.05),
-    0 12px 28px rgba(0, 0, 0, 0.08),
-    0 24px 48px rgba(0, 0, 0, 0.06);
+    0 2px 4px rgb(0 0 0 / 0.05),
+    0 16px 36px rgb(0 0 0 / 0.08);
 }
 
 .pricing-card--mise-en-avant {
-  background-color: rgba(188, 132, 60, 0.096);
+  z-index: 1;
+  background-color: #fbf3e8;
   border: 2px solid #bc843c;
 }
 
 .pricing-card--mise-en-avant:hover {
-  transform: translateY(-6px);
   box-shadow:
-    0 6px 12px rgba(188, 132, 60, 0.08),
-    0 20px 40px rgba(188, 132, 60, 0.12),
-    0 32px 64px rgba(188, 132, 60, 0.05);
+    0 2px 4px rgb(188 132 60 / 0.08),
+    0 16px 36px rgb(188 132 60 / 0.16);
 }
 
 .pricing-card__ribbon {
   position: absolute;
-  top: -0.9rem;
+  top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% -50%;
+  margin: 0;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
   background-color: #bc843c;
   color: #fff;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.4rem 1.1rem;
-  border-radius: 999px;
   white-space: nowrap;
 }
 
 .pricing-card__content {
-  padding: 0.8rem 1.9rem 4rem;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  width: 100%;
+  padding: 2.25rem 2rem 2rem;
 }
 
 .pricing-card__title {
-  margin: 0.3rem 0 0;
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.4rem;
+  line-height: 1.2;
+  text-align: center;
   color: var(--color-ink-soft);
-  min-height: 3.6rem;
+}
+
+/* Prix */
+.pricing-card__pricing {
+  margin: 1.5rem 0 0;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgb(37 61 74 / 0.1);
+  text-align: center;
+}
+
+.pricing-card__price-option p {
+  margin: 0;
+}
+
+.pricing-card__amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem;
+  color: #bc843c;
+}
+
+.pricing-card__amount-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.75rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.pricing-card__amount-unit {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-ink-soft);
+}
+
+.pricing-card__after {
+  margin-top: 0.4rem !important;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #bc843c;
+}
+
+.pricing-card__full {
+  margin-top: 0.5rem !important;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: #6d685f;
+}
+
+.pricing-card__note {
+  display: inline-block;
+  margin-top: 0.9rem !important;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background-color: rgb(37 61 74 / 0.06);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--color-ink-soft);
+}
+
+.pricing-card--mise-en-avant .pricing-card__note {
+  background-color: #fff;
+}
+
+.pricing-card__note strong {
+  font-weight: 700;
+}
+
+/* Pour qui */
+.pricing-card__specs {
+  display: grid;
+  gap: 0.7rem;
+  /* margin-bottom : écart minimal avec le bouton, qui est poussé en bas de carte (margin-top:auto). */
+  margin: 1.5rem 0 1.75rem;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--color-ink);
+}
+
+.pricing-card__specs li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.pricing-card__specs svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #bc843c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Action : même langage que les autres CTA du site (voir --cta-* dans global.css). */
+.pricing-card__cta {
   display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  margin-bottom: 1.2rem;
-}
-
-.pricing-card__portions {
-  margin: 0 0 1.2rem;
-  font-family: var(--font-body);
-  font-size: 0.92rem;
-  line-height: 1.5;
-  text-align: center;
-  color: var(--color-ink);
-  min-height: 2.6rem;
-}
-
-.pricing-card__tags {
-  margin: 0 0 1.2rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.pricing-card__tag {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.78rem;
-  color: var(--color-ink-soft);
-  background-color: #f8f4ef;
-  border-radius: 999px;
-  padding: 0.35rem 0.85rem;
-}
-
-.pricing-card--mise-en-avant .pricing-card__tag {
-  background-color: #ffffff;
-}
-
-/* Zone tarifs : la Routine mise en avant avec subtilité (fond teinté, prix plus grand) ; le tarif plein reste toujours affiché, jamais barré (tout le monde n'est pas éligible au crédit d'impôt). */
-.pricing-card__pricing {
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.pricing-card__price-option {
-  border-radius: 14px;
-  padding: 0.9rem 1.1rem;
-  background-color: #f8f4ef;
-  text-align: center;
-}
-
-.pricing-card--mise-en-avant .pricing-card__price-option {
-  background-color: var(--color-cream);
-}
-
-.pricing-card__price-option-total {
-  font-weight: 600;
-  color: var(--color-ink-soft);
-}
-
-.pricing-card__price-option-label {
-  margin: 0;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.7rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #7a756c;
-}
-
-.pricing-card__price-option-full {
-  margin: 0.35rem 0 0;
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 0.8rem;
-  color: #7a756c;
-}
-
-.pricing-card__price-option-reduced {
-  margin: 0.15rem 0 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.5rem;
-  color: var(--color-ink-soft);
-  line-height: 1.2;
-}
-
-.pricing-card__price-option-reduced span {
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 0.75rem;
-  color: #7a756c;
-  margin-left: 0.2rem;
-}
-
-.pricing-card__price-option--routine {
-  background-color: #fbf2e2;
-  border: 1px solid rgba(188, 132, 60, 0.2);
-}
-
-.pricing-card--mise-en-avant .pricing-card__price-option--routine {
-  background-color: var(--color-cream);
-}
-
-.pricing-card__price-option--routine .pricing-card__price-option-label {
-  color: #bc843c;
-}
-
-.pricing-card__price-option--routine .pricing-card__price-option-reduced {
-  font-size: 1.9rem;
-  color: #bc843c;
-}
-
-.pricing-card__price-option-note {
-  margin: 0.5rem 0 0;
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  line-height: 1.4;
-  color: #7a756c;
-}
-
-.pricing-card__cta {
-  display: block;
-  margin-top: 1.6rem;
-  padding-block: 0.9rem;
-  text-align: center;
-  border-radius: 8px;
+  min-height: var(--cta-height);
+  margin-top: auto;
+  border-radius: var(--cta-radius);
   background-color: var(--color-ink-soft);
   color: #fdfbfa;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 1rem;
-  letter-spacing: 0.03em;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  letter-spacing: 0.02em;
+  box-shadow: var(--cta-shadow);
+  transition:
+    background-color var(--cta-duration) var(--cta-ease),
+    box-shadow var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease),
+    scale 0.12s ease-out;
 }
 
-.pricing-card__cta:hover {
-  background-color: #1a2b35;
+.pricing-card__cta:hover,
+.pricing-card__cta:focus-visible {
+  background-color: var(--cta-ink-hover);
+  box-shadow: var(--cta-shadow-hover);
+  translate: 0 -1px;
 }
 
-
-.pricing-card--mise-en-avant {
-  z-index: 1;
+.pricing-card__cta:active {
+  translate: 0 0;
+  scale: 0.985;
+  transition-duration: 0.08s;
 }
 
-.pricing-card--mise-en-avant:hover {
-  transform: scale(1.01) translateY(-1.5px);
+.sr-only-card {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .pricing-stage {
@@ -370,8 +368,8 @@
 @media (min-width: 768px) and (max-width: 1210px) {
   .pricing {
     position: relative;
-    /* Hauteur prévue pour la carte dépliée : la scène clippe (overflow:hidden) ce qui dépasse. */
-    height: 645px;
+    /* Hauteur de la scène : carte centrale (≈ 420px) + pastille « Recommandée » et ombres ; la scène clippe (overflow:hidden). */
+    height: 490px;
     overflow: hidden;
     flex-wrap: nowrap;
     padding: 0;
@@ -382,68 +380,43 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: min(132vw, 350px);
+    width: min(132vw, 340px);
     min-width: 0;
+    max-width: none;
     margin-top: 0 !important;
-    transition: transform 0.45s ease-out;
+    transition: transform 0.45s ease-out, box-shadow 0.35s var(--cta-ease);
+    translate: none !important;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08), 0 20px 44px rgba(0, 0, 0, 0.08);
     height: auto;
     gap: 10rem;
   }
 
-  .pricing-card--mise-en-avant {
-    background-color: rgb(244, 235, 228);
-    border: 2px solid #bc843c;
-  }
-
   .pricing-card__content {
-    padding: 1.1rem 1.4rem 1.6rem;
+    padding: 1.9rem 1.5rem 1.5rem;
   }
 
   .pricing-card__title {
-    font-size: 1.15rem;
-    min-height: auto;
-  }
-
-  .pricing-card__portions {
-    font-size: 0.8rem;
-    min-height: auto;
-    margin: 0.4rem 0 0.6rem;
-  }
-
-  .pricing-card__tags {
-    margin: 0 0 0.9rem;
-  }
-
-  .pricing-card__tag {
-    font-size: 0.7rem;
-    padding: 0.3rem 0.7rem;
-  }
-
-  .pricing-card__price-option {
-    padding: 0.7rem 0.85rem;
-  }
-
-  .pricing-card__price-option-full {
-    font-size: 0.72rem;
-  }
-
-  .pricing-card__price-option-reduced {
     font-size: 1.2rem;
   }
 
-  .pricing-card__price-option--routine .pricing-card__price-option-reduced {
-    font-size: 1.5rem;
+  .pricing-card__pricing {
+    margin-top: 1.1rem;
+    padding-bottom: 1.1rem;
   }
 
-  .pricing-card__price-option-note {
-    font-size: 0.65rem;
+  .pricing-card__amount-value {
+    font-size: 2.3rem;
+  }
+
+  .pricing-card__specs {
+    margin: 1.1rem 0 1.3rem;
+    gap: 0.55rem;
+    font-size: 0.88rem;
   }
 
   .pricing-card__cta {
-    font-size: 0.85rem;
-    margin-top: 1rem;
-    padding-block: 0.7rem;
+    min-height: 46px;
+    font-size: 0.9rem;
   }
 
   .pricing-credit {
@@ -497,7 +470,7 @@
     justify-content: flex-start;
     align-items: stretch;
     gap: 1rem;
-    padding: 0 1.5rem 2rem;
+    padding: 0.9rem 1.5rem 2rem;
     overflow-x: auto;
     overflow-y: visible;
     scroll-snap-type: x mandatory;
@@ -514,48 +487,20 @@
     flex: 0 0 calc(100% - 1.75rem);
     min-width: 0;
     max-width: none;
+    max-width: none;
     margin: 0 !important;
     transform: none !important;
+    translate: none !important;
     transition: none;
     scroll-snap-align: center;
   }
 
   .pricing-card__content {
-    padding: 1.25rem 1.5rem 1.75rem;
+    padding: 2rem 1.5rem 1.5rem;
   }
 
-  .pricing-card__title {
-    min-height: 0;
-    margin-bottom: 0.8rem;
-  }
-
-  .pricing-card__portions {
-    min-height: 0;
-    margin-bottom: 0.9rem;
-  }
-
-  .pricing-card__tags {
-    gap: 0.35rem;
-  }
-
-  .pricing-card__tag {
-    white-space: nowrap;
-    font-size: 0.68rem;
-    padding: 0.3rem 0.55rem;
-  }
-
-  .pricing-card__pricing {
-    margin-top: 1rem;
-    margin-bottom: 1rem;
-    gap: 0.5rem;
-  }
-
-  .pricing-card__price-option {
-    padding: 0.75rem 0.9rem;
-  }
-
-  .pricing-card__cta {
-    margin-top: 1rem;
+  .pricing-card__amount-value {
+    font-size: 2.5rem;
   }
 
   .pricing-dots {

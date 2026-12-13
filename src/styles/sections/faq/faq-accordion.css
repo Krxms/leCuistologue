@@ -66,15 +66,16 @@
   gap: 0.85rem;
 }
 
+/* Aplat au bord irrégulier : .bord-irregulier (global.css), couleur dans --bord-fond. */
 .faq-accordion__item {
+  position: relative;
   border-radius: 14px;
   overflow: hidden;
-  background-color: #f0ece6;
-  transition: background-color 0.15s ease;
+  --bord-fond: #f0ece6;
 }
 
 .faq-accordion__item:hover {
-  background-color: #ece7df;
+  --bord-fond: #ece7df;
 }
 
 /* Ouverture douce : block-size 0 → auto sur ::details-content (nécessite interpolate-size) ; accordéon natif en repli. */

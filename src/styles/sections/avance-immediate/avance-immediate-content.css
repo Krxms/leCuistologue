@@ -91,16 +91,17 @@
   position: relative;
 }
 
-/* Fond en CSS pur (aplat pastel, radius 26px comme .ap-bubble) : jamais pixellisé, contrairement aux exports image. */
+/* Fond en CSS pur (aplat pastel, radius 26px comme .ap-bubble) : jamais pixellisé, contrairement aux exports image.
+   Bord irrégulier via .bord-irregulier (global.css) : la couleur passe par --bord-fond. */
 .avance-content__card--small {
   aspect-ratio: 1998 / 543;
-  background-color: #D9E5E4;
+  --bord-fond: #D9E5E4;
   border-radius: 26px;
 }
 
 .avance-content__card--large {
   aspect-ratio: 1994 / 1805;
-  background-color: #F7E4D5;
+  --bord-fond: #F7E4D5;
   border-radius: 26px;
 }
 

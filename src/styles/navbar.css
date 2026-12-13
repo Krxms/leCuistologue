@@ -69,7 +69,7 @@
   justify-content: center;
   background-color: #EDB367;
   color: var(--color-ink-soft);
-  border-radius: 3px;
+  border-radius: var(--cta-radius);
   padding: 0rem 1.5rem;
   height: 45px;
   font-family: "Inter";
@@ -77,11 +77,25 @@
   font-size: 0.875rem;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: background-color 0.2s ease;
+  /* Même langage que les autres CTA (voir --cta-* dans global.css), ombre teintée or. */
+  transition:
+    background-color var(--cta-duration) var(--cta-ease),
+    box-shadow var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease),
+    scale 0.12s ease-out;
 }
 
-.navbar__cta:hover {
+.navbar__cta:hover,
+.navbar__cta:focus-visible {
   background-color: #DAA35B;
+  box-shadow: 0 10px 20px -12px rgb(150 100 40 / 0.6);
+  translate: 0 -1px;
+}
+
+.navbar__cta:active {
+  translate: 0 0;
+  scale: 0.985;
+  transition-duration: 0.08s;
 }
 
 /* Rétrécissement au scroll, léger (desktop seulement : le mode burger garde une hauteur fixe). */

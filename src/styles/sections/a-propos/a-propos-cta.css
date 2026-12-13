@@ -110,23 +110,34 @@
 
 .a-propos-cta__btn--secondary {
   position: relative;
-  background-color: transparent;
-  border: 2px solid var(--color-ink-soft);
+  background-color: var(--cta2-bg);
+  border: var(--cta2-border) solid var(--color-ink-soft);
   color: var(--color-ink-soft);
-  transition: border-color 800ms ease;
+  letter-spacing: 0.01em;
+  box-shadow: var(--cta2-shadow);
+  transition:
+    border-color 800ms ease,
+    background-color var(--cta-duration) var(--cta-ease),
+    box-shadow var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease),
+    scale 0.12s ease-out;
 }
 
-.a-propos-cta__btn--secondary:hover {
+.a-propos-cta__btn--secondary:hover,
+.a-propos-cta__btn--secondary:focus-visible {
   border-color: var(--color-gold);
+  background-color: var(--cta2-bg-hover);
+  box-shadow: var(--cta2-shadow-hover);
+  translate: 0 -1px;
 }
 
 /* Anneau animé : conic-gradient masqué sur l'épaisseur de la bordure (padding-box / mask-composite) ; la bordure réelle sert de filet de secours dessous. */
 .a-propos-cta__btn--secondary::after {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: calc(-1 * var(--cta2-border));
   border-radius: inherit;
-  padding: 2px;
+  padding: var(--cta2-border);
   --btn-sweep: 0deg;
   background: conic-gradient(from 90deg, var(--color-gold) var(--btn-sweep), var(--color-ink-soft) var(--btn-sweep));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -137,7 +148,8 @@
   transition: --btn-sweep 800ms ease;
 }
 
-.a-propos-cta__btn--secondary:hover::after {
+.a-propos-cta__btn--secondary:hover::after,
+.a-propos-cta__btn--secondary:focus-visible::after {
   --btn-sweep: 360deg;
 }
 

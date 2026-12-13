@@ -77,6 +77,16 @@
   transform: scale(1.6);
 }
 
+/* Pétales (≥ 1024px) : même bord irrégulier que les autres aplats du site, appliqué directement à l'image du pétale
+   (filtres #bord-irregulier-a / -b de BaseLayout.astro, deux tirages en alternance). */
+.ap-bubble__bg {
+  filter: url(#bord-irregulier-a);
+}
+
+.ap-bubble:nth-child(even) .ap-bubble__bg {
+  filter: url(#bord-irregulier-b);
+}
+
 .ap-bubble__txt {
   position: relative;
   z-index: 5;
@@ -214,11 +224,12 @@
   .ap-bubble__p { font-size: 1rem; line-height: 1.55; margin-top: 0.9rem; }
   .ap-bubble__p--accent { margin-top: 1.1rem; }
 
-  .ap-bubble--metier { background-color: #e3e6dd; }
-  .ap-bubble--terre { background-color: #eedecc; }
-  .ap-bubble--creativite { background-color: #e0e7e5; }
-  .ap-bubble--social { background-color: #f7e4e1; }
-  .ap-bubble--transmission { background-color: #e2dde0; }
+  /* Aplats au bord irrégulier (.bord-irregulier, global.css) : la couleur passe par --bord-fond. */
+  .ap-bubble--metier { --bord-fond: #e3e6dd; }
+  .ap-bubble--terre { --bord-fond: #eedecc; }
+  .ap-bubble--creativite { --bord-fond: #e0e7e5; }
+  .ap-bubble--social { --bord-fond: #f7e4e1; }
+  .ap-bubble--transmission { --bord-fond: #e2dde0; }
 
   .ap-stage__photo {
     position: static;

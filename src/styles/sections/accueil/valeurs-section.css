@@ -1,4 +1,12 @@
+/* Bandeau des valeurs.
+   La bande gris-vert était une image de 2200 px (bandeauValeurs.webp, 55 Ko) recadrée en object-fit: cover :
+   ses illustrations sortaient de l'écran selon la largeur. Elle est désormais en CSS (::before), aux mêmes
+   couleur (rgba(224,228,218) à 40 %) et légère inclinaison ; poivron et passoire sont deux petites images
+   positionnées sur les bords de la bande, avec leur voile déjà intégré. */
+
 .valeurs {
+  --band-top: 2.2rem;
+  --band-bottom: 3.5rem;
   position: relative;
   z-index: 2;
   overflow: visible;
@@ -6,33 +14,31 @@
   padding: 6rem 2rem;
 }
 
-.valeurs__bg {
-  position: absolute;
-  left: 50%;
-  top: -2rem;
-  bottom: -2rem;
-  width: 110vw;
-  transform: translateX(-50%);
-  height: calc(100% + 5rem);
-  object-fit: cover;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.8;
-}
-
-/* Grands écrans : dimensions figées à leur valeur à 1920px. */
-@media (min-width: 1921px) {
-  .valeurs__bg {
-    width: calc(1.1 * var(--content-cap));
+@media (min-width: 1211px) and (max-width: 1280px) {
+  .valeurs {
+    margin-top: clamp(-3rem, calc(33.5714rem + -2.8571vw), -1rem);
+    margin-bottom: clamp(-3rem, calc(51.8571rem + -4.2857vw), 0rem);
   }
 }
 
-/* À partir de 1780px, object-fit:cover rogne le poivron / la passoire : top/bottom/height rallongés. */
-@media (min-width: 1780px) {
-  .valeurs__bg {
-    top: -4rem;
-    bottom: -6rem;
-    height: calc(100% + 10rem);
+.valeurs::before {
+  content: "";
+  position: absolute;
+  inset: var(--band-top) 0 var(--band-bottom);
+  z-index: 0;
+  background-color: rgb(224 228 218 / 0.4);
+  /* Bords à peine inclinés, comme le bandeau dessiné d'origine. */
+  clip-path: polygon(0 5px, 100% 0, 100% calc(100% - 12px), 0 100%);
+  pointer-events: none;
+}
+
+/* Grands écrans : bande plafonnée à la largeur de référence, centrée. */
+@media (min-width: 1921px) {
+  .valeurs::before {
+    left: 50%;
+    right: auto;
+    width: var(--content-cap);
+    transform: translateX(-50%);
   }
 }
 
@@ -41,20 +47,28 @@
   z-index: 1;
 }
 
-.valeurs__decor {
+/* Illustrations : posées à cheval sur la bande (le voile de la bande est intégré à l'image). */
+.valeurs__illu {
   position: absolute;
-  z-index: 3;
+  z-index: 2;
+  height: auto;
   pointer-events: none;
 }
 
-.valeurs__decor--poivrons {
-  display: none;
-  width: 8%;
-  max-width: 110px;
-  height: auto;
-  left: 3%;
-  top: -2.5rem;
-  transform: rotate(-8deg);
+.valeurs__illu--poivron {
+  left: 72%;
+  top: var(--band-top);
+  width: clamp(88px, 8.3vw, 150px);
+  /* La moitié haute du poivron dépasse au-dessus de la bande (48,6 % de sa hauteur). */
+  transform: translateY(-48.6%);
+}
+
+.valeurs__illu--passoire {
+  left: 1.2%;
+  top: calc(100% - var(--band-bottom));
+  width: clamp(130px, 13.3vw, 240px);
+  /* Les 40 % hauts de la passoire sont sous la bande. */
+  transform: translateY(-40%);
 }
 
 .valeurs__title {
@@ -63,13 +77,13 @@
   font-weight: 800;
   font-size: clamp(1.6rem, 2.1vw, 2.5rem);
   color: #2c2c2c;
-  /*transform: rotate(-2deg);*/
 }
 
 .valeurs__title-accent {
   color: #655f6c;
   font-weight: 900;
 }
+
 
 .valeurs__grid {
   margin-top: 3rem;
@@ -109,35 +123,12 @@
   font-size: clamp(0.765rem, 1vw, 1rem);
 }
 
-.valeurs__card--2,
-.valeurs__card--4 {
-  transform: scaleX(-1);
-}
-
-.valeurs__card--2 .valeurs__card-inner,
-.valeurs__card--4 .valeurs__card-inner {
-  transform: scaleX(-1);
-}
-
-@media (min-width: 1211px) and (max-width: 1280px) {
-  .valeurs {
-    margin-top: clamp(-3rem, calc(33.5714rem + -2.8571vw), -1rem);
-    margin-bottom: clamp(-3rem, calc(51.8571rem + -4.2857vw), 0rem);
-  }
-}
-
 @media (max-width: 1210px) {
   .valeurs {
-    margin-block: 0rem;
+    --band-top: 1.5rem;
+    --band-bottom: 2rem;
+    margin-block: 0;
     margin-top: -1rem;
-  }
-
-  .valeurs__bg {
-    top: -1rem;
-    bottom: -1rem;
-    height: calc(100% + 2rem);
-    object-fit: cover;
-    transform: translateX(-50%) scale(1);
   }
 }
 
@@ -147,19 +138,12 @@
   }
 }
 
+/* 768–834px : 2 colonnes (4 cartes en ligne seraient écrasées, ~190px chacune). */
 @media (min-width: 768px) and (max-width: 834px) {
   .valeurs {
-    /*margin-top: clamp(-1rem, calc(86.1343rem + -10.4478vw), 6rem);
-    margin-bottom: clamp(0rem, calc(80.9104rem + -9.7015vw), 6.5rem);
-    padding-block: clamp(0rem, calc(-68.6866rem + 8.9552vw), 6rem);*/
-    padding-inline: clamp(1.5rem, calc(-4.2239rem + 0.7463vw), 2rem);
+    padding-inline: 1.5rem;
   }
 
-  .valeurs__bg  {
-    transform: translateX(-55%) scale(1.1);
-  }
-
-  /* 768–834px : 2 colonnes (4 cartes en ligne seraient écrasées, ~190px chacune). */
   .valeurs__grid {
     flex-wrap: wrap;
     row-gap: 0.5rem;
@@ -167,39 +151,110 @@
   }
 
   .valeurs__card {
-    width: clamp(340px, 42vw, 320px);
+    width: clamp(320px, 42vw, 340px);
+  }
+}
+
+/* 835–1210px : 2 × 2 plutôt que 4 cartes compressées. */
+@media (min-width: 835px) and (max-width: 1210px) {
+  .valeurs__grid {
+    flex-wrap: wrap;
+    max-width: 52rem;
+    margin-inline: auto;
+    row-gap: 0.75rem;
+  }
+
+  .valeurs__card {
+    width: calc(50% - 0.75rem);
+    max-width: 380px;
+  }
+
+  .valeurs__card-title {
+    font-size: 1.2rem;
+  }
+
+  .valeurs__card-text {
+    font-size: 0.95rem;
   }
 }
 
 @media (max-width: 767px) {
   .valeurs {
-    margin-block: 4rem;
-    padding: 5.5rem 1.5rem;
-    margin-top: 3rem;
-    /* Aplat de couleur en mobile : s'adapte à toute hauteur de contenu (contrairement à l'image à ratio fixe). */
+    margin-block: 3rem 2rem;
+    padding: 4.5rem 0 4rem;
+    /* Aplat de couleur en mobile, sans illustrations (comme avant). */
     background-color: #D9E5E4;
   }
 
-  .valeurs__bg {
+  .valeurs::before,
+  .valeurs__illu {
     display: none;
   }
 
+  .valeurs__title {
+    padding-inline: 1.5rem;
+  }
+
+  /* Carrousel horizontal : 4 cartes empilées faisaient ≈ 1 200 px de défilement.
+     Carte centrée (2rem de chaque côté), les voisines dépassent de 1,25rem pour inviter au geste. */
   .valeurs__grid {
-    flex-direction: column;
-    align-items: center;
-    flex-wrap: wrap;
+    margin-top: 2.25rem;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 0.5rem 2rem 1.5rem;
+    scrollbar-width: none;
   }
 
+  .valeurs__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Bulles : rectangles droits en aplat translucide (crème des cartes desktop, #FBF8F7, à 55 %), au bord
+     légèrement irrégulier. L'aplat est porté par ::before et passé dans un filtre SVG de déplacement
+     (#bord-irregulier-a / -b, définis dans BaseLayout.astro) : seul le contour tremble, le texte reste net
+     et les côtés restent droits. Hauteur libre : le ratio inline est neutralisé. */
   .valeurs__card {
-    width: 95%;
-    max-width: 380px;
+    position: relative;
+    isolation: isolate;
+    flex: 0 0 100%;
+    width: auto;
+    max-width: none;
+    min-height: 11.5rem;
+    aspect-ratio: auto !important;
+    scroll-snap-align: center;
+    background-image: none;
   }
 
-  .valeurs__card-text {
-    font-size: clamp(0.875rem, 1vw, 1rem);
+  .valeurs__card::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    border-radius: 10px;
+    background-color: rgb(251 248 247 / 0.55);
+    filter: url(#bord-irregulier-a);
+  }
+
+  .valeurs__card:nth-child(even)::before {
+    filter: url(#bord-irregulier-b);
+  }
+
+  .valeurs__card-inner {
+    padding: 2rem 1.75rem;
   }
 
   .valeurs__card-title {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+
+  .valeurs__card-text {
+    margin-top: 0.75rem;
+    font-size: 0.98rem;
+    line-height: 1.55;
   }
 }

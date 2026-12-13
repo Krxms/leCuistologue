@@ -99,7 +99,7 @@
   padding-inline: 55px;
   /* Anneau animé : conic-gradient masqué sur l'épaisseur de la bordure (padding-box / mask-composite) ; la bordure réelle sert de filet de secours dessous. */
   border: 2px solid #edb368;
-  border-radius: 6px;
+  border-radius: var(--cta-radius);
   background-color: rgba(237, 179, 104, 0.062);
   font-family: var(--font-body);
   font-weight: 600;

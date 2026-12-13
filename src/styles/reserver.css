@@ -2,25 +2,71 @@
   padding: 3rem 1.5rem 6rem;
 }
 
+/* En-tête sur toute la largeur : le récapitulatif et le formulaire démarrent ensuite à la même hauteur. */
+.reserver__header {
+  max-width: 1200px;
+  margin: 0 auto 2.5rem;
+}
+
+.reserver__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.8rem, 3vw, 2.75rem);
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+.reserver__intro {
+  max-width: 44rem;
+  margin: 0.75rem 0 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
 .reserver__grid {
   max-width: 1200px;
   margin-inline: auto;
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
   gap: 3rem;
-  align-items: start;
+  /* Récapitulatif étiré à la hauteur du formulaire : plus d'air pour l'information. */
+  align-items: stretch;
 }
 
+/* Les deux colonnes s'étirent à la même hauteur : la carte et le cadre du formulaire finissent sur la même ligne. */
+.reserver__recap-wrap,
+.reserver__form-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.reserver__form-wrap .reserver-form {
+  flex: 1;
+}
+
+/* Récapitulatif : même présentation que les cartes de /formules/. */
 .reserver__recap {
-  position: sticky;
-  top: 100px;
-  background-color: #f8f4ef;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #fbf3e8;
+  border: 2px solid #bc843c;
   border-radius: 20px;
-  padding: 2.2rem;
+  padding: 2rem;
+}
+
+.reserver__recap[hidden] {
+  display: none;
+}
+
+.reserver__recap p {
+  margin: 0;
 }
 
 .reserver__recap-label {
-  margin: 0;
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 0.75rem;
@@ -34,25 +80,127 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.6rem;
+  line-height: 1.2;
   color: var(--color-ink-soft);
 }
 
-.reserver__recap-portions {
-  margin: 0.6rem 0 0;
+.reserver__recap-specs {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
   font-family: var(--font-body);
   font-size: 0.92rem;
-  line-height: 1.5;
   color: var(--color-ink);
 }
 
-.reserver__recap-comprend {
-  margin: 1.5rem 0 0.7rem;
+.reserver__recap-specs li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.reserver__recap-specs svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #bc843c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reserver__recap-pricing {
+  margin-top: 1.75rem;
+  padding: 1.4rem 1.25rem;
+  border-radius: 14px;
+  background-color: #fff;
+  text-align: center;
+}
+
+.reserver__recap-price[hidden] {
+  display: none;
+}
+
+.reserver__recap-rythme {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9a9a92;
+  color: var(--color-ink-soft);
+}
+
+.reserver__recap-amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem !important;
+  color: #bc843c;
+}
+
+.reserver__recap-amount-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.6rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.reserver__recap-amount-unit {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-ink-soft);
+}
+
+.reserver__recap-after {
+  margin-top: 0.4rem !important;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #bc843c;
+}
+
+.reserver__recap-full {
+  margin-top: 0.45rem !important;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: #6d685f;
+}
+
+.reserver__recap-note {
+  display: inline-block;
+  margin-top: 0.85rem !important;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background-color: rgb(37 61 74 / 0.06);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--color-ink-soft);
+}
+
+.reserver__recap-detail {
+  margin-top: 0.7rem !important;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #6d685f;
+}
+
+.reserver__recap-comprend {
+  margin: 2rem 0 0.8rem !important;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
 }
 
 .reserver__recap-features {
@@ -81,102 +229,118 @@
   font-weight: 700;
 }
 
-.reserver__recap-pricing {
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(37, 61, 74, 0.12);
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.reserver__recap-price-option {
-  border-radius: 12px;
-  padding: 0.8rem 1rem;
-  background-color: #ffffff;
-}
-
-.reserver__recap-price-option-label {
+.reserver__recap-options {
+  display: grid;
+  gap: 0.5rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
   font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--color-ink);
+}
+
+.reserver__recap-options li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed rgb(188 132 60 / 0.35);
+}
+
+.reserver__recap-options-prix {
+  flex: 0 0 auto;
   font-weight: 700;
-  font-size: 0.7rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #9a9a92;
+  color: #bc843c;
 }
 
-.reserver__recap-price-option-full {
-  margin: 0.35rem 0 0;
+.reserver__recap-options-note {
+  margin-top: 0.5rem !important;
   font-family: var(--font-body);
-  font-size: 0.8rem;
-  color: #9a9a92;
-}
-
-.reserver__recap-price-option-reduced {
-  margin: 0.15rem 0 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.5rem;
-  color: var(--color-ink-soft);
-}
-
-.reserver__recap-price-option-reduced span {
-  font-family: var(--font-body);
-  font-weight: 500;
   font-size: 0.75rem;
-  color: #9a9a92;
-  margin-left: 0.2rem;
+  color: #6d685f;
 }
 
-.reserver__recap-price-option--routine {
-  background-color: #fbf2e2;
-  border: 1px solid rgba(188, 132, 60, 0.2);
-}
-
-.reserver__recap-price-option--routine .reserver__recap-price-option-label {
-  color: #bc843c;
-}
-
-.reserver__recap-price-option--routine .reserver__recap-price-option-reduced {
-  font-size: 1.8rem;
-  color: #bc843c;
-}
-
-.reserver__recap-price-option-note {
-  margin: 0.5rem 0 0;
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  line-height: 1.4;
-  color: #9a9a92;
-}
-
+/* Poussé en bas de la carte (qui prend la hauteur du formulaire). */
 .reserver__recap-change {
-  display: inline-block;
-  margin-top: 1.5rem;
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 2rem;
   font-family: var(--font-body);
+  font-weight: 600;
   font-size: 0.85rem;
   color: var(--color-ink-soft);
   text-decoration: underline;
+  text-decoration-color: #bc843c;
+  text-underline-offset: 0.2em;
 }
 
 .reserver__form-title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   color: var(--color-ink);
   margin: 0;
 }
 
-.reserver__form-text {
-  margin-top: 0.6rem;
+.reserver-form__head .reserver-form__requis {
+  margin-top: 0.35rem;
+}
+
+/* Rythme : deux options en pastilles, comme l'interrupteur de /formules/. */
+.reserver-form__rythme-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.reserver-form__rythme-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.reserver-form__rythme-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.reserver-form__rythme-option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(37 61 74 / 0.2);
+  border-radius: 999px;
+  background-color: #fff;
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: center;
   color: var(--color-ink-soft);
+  transition: background-color var(--cta-duration) var(--cta-ease), color var(--cta-duration) var(--cta-ease), border-color var(--cta-duration) var(--cta-ease);
+}
+
+.reserver-form__rythme-option:hover span {
+  border-color: var(--color-ink-soft);
+}
+
+.reserver-form__rythme-option input:checked + span {
+  border-color: var(--color-ink-soft);
+  background-color: var(--color-ink-soft);
+  color: #fdfbfa;
+}
+
+.reserver-form__rythme-option input:focus-visible + span {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
 }
 
 .reserver-form {
-  margin-top: 1.5rem;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   gap: 1.4rem;
@@ -231,13 +395,6 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-}
-
-.reserver-form__note {
-  margin: -0.5rem 0 0;
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
 }
 
 .requis {
@@ -427,7 +584,7 @@
 .reserver-form__submit {
   margin-top: 0.5rem;
   height: 54px;
-  border-radius: 6px;
+  border-radius: var(--cta-radius);
   background-color: var(--color-ink-soft);
   color: #fdfbfa;
   font-family: var(--font-body);
@@ -436,11 +593,32 @@
   letter-spacing: 0.03em;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  box-shadow: var(--cta-shadow);
+  transition:
+    background-color var(--cta-duration) var(--cta-ease),
+    box-shadow var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease),
+    scale 0.12s ease-out;
 }
 
-.reserver-form__submit:hover {
-  background-color: #1a2b35;
+.reserver-form__submit:hover,
+.reserver-form__submit:focus-visible {
+  background-color: var(--cta-ink-hover);
+  box-shadow: var(--cta-shadow-hover);
+  translate: 0 -1px;
+}
+
+.reserver-form__submit:active {
+  translate: 0 0;
+  scale: 0.985;
+  transition-duration: 0.08s;
+}
+
+.reserver-form__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  translate: none;
+  box-shadow: none;
 }
 
 .reserver-form__status {
@@ -459,14 +637,226 @@
   .reserver__recap {
     position: static;
   }
+
+  .reserver__grid {
+    gap: 2rem;
+  }
+}
+
+/* Desktop : le détail est toujours ouvert, son titre repliable n'apparaît qu'en mobile. */
+.reserver__recap-plus-titre {
+  display: none;
+}
+
+/* Onglets et bouton « Remplir mes informations » : mobile seulement. */
+.reserver__onglets,
+.reserver__recap-suite {
+  display: none;
+}
+
+/* Mobile : formule et formulaire côte à côte en défilement latéral aimanté, onglets collants au-dessus.
+   La hauteur de la piste suit le panneau affiché (script de reserver.astro). */
+@media (max-width: 767px) {
+  .reserver {
+    padding-top: 2rem;
+  }
+
+  .reserver__title {
+    font-size: 1.75rem;
+  }
+
+  .reserver__intro {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .reserver__onglets {
+    position: sticky;
+    top: 88px;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    margin: 0 0 1.25rem;
+    padding: 0.35rem;
+    border-radius: 999px;
+    background-color: rgb(253 251 250 / 0.92);
+    box-shadow: 0 0 0 1px rgb(37 61 74 / 0.12), 0 6px 16px -10px rgb(37 61 74 / 0.35);
+    backdrop-filter: blur(6px);
+  }
+
+  .reserver__onglet {
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    transition: background-color var(--cta-duration) var(--cta-ease), color var(--cta-duration) var(--cta-ease);
+  }
+
+  .reserver__onglet.is-active {
+    background-color: var(--color-ink-soft);
+    color: #fdfbfa;
+  }
+
+  .reserver__onglet:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  .reserver__grid {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+    scroll-padding-inline: 1.5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    transition: height 0.3s var(--cta-ease);
+  }
+
+  .reserver__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reserver__recap-wrap,
+  .reserver__form-wrap {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .reserver__recap {
+    padding: 1.35rem 1.25rem 1.5rem;
+  }
+
+  .reserver__recap-title {
+    font-size: 1.4rem;
+  }
+
+  .reserver__recap-pricing {
+    margin-top: 1.25rem;
+    padding: 1.1rem 1rem;
+  }
+
+  .reserver__recap-plus {
+    margin-top: 1.25rem;
+    border-top: 1px solid rgb(188 132 60 / 0.3);
+  }
+
+  .reserver__recap-plus-titre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 48px;
+    padding-top: 0.5rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .reserver__recap-plus-titre::-webkit-details-marker {
+    display: none;
+  }
+
+  .reserver__recap-plus-titre::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    margin-right: 0.25rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -2px;
+    transition: rotate 0.2s ease;
+  }
+
+  .reserver__recap-plus[open] .reserver__recap-plus-titre::after {
+    rotate: 225deg;
+    translate: 0 2px;
+  }
+
+  /* Le titre repliable remplace le premier intertitre. */
+  .reserver__recap-plus .reserver__recap-comprend:first-of-type {
+    display: none;
+  }
+
+  .reserver__recap-comprend {
+    margin-top: 1.25rem !important;
+  }
+
+  .reserver__recap-features li {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .reserver__recap-options {
+    font-size: 0.9rem;
+  }
+
+  .reserver__recap-suite {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--cta-height);
+    margin-top: 1.75rem;
+    border: 0;
+    border-radius: var(--cta-radius);
+    background-color: var(--color-ink-soft);
+    color: #fdfbfa;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: var(--cta-shadow);
+    cursor: pointer;
+  }
+
+  .reserver__recap-suite:active {
+    scale: 0.985;
+  }
+
+  .reserver__recap-change {
+    align-self: center;
+    padding-top: 1rem;
+  }
 }
 
 @media (max-width: 640px) {
   .reserver-form {
-    padding: 1.5rem;
+    padding: 1.5rem 1.25rem;
   }
 
   .reserver-form__row {
     grid-template-columns: 1fr;
+  }
+
+  .reserver__header {
+    margin-bottom: 1.75rem;
+  }
+
+  .reserver__recap {
+    padding: 1.5rem;
+  }
+
+  .reserver-form__rythme-option span {
+    font-size: 0.85rem;
+    padding-inline: 0.6rem;
   }
 }

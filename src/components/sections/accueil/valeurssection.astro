@@ -1,14 +1,15 @@
 ---
 import "../../../styles/sections/accueil/valeurs-section.css";
 
-// import bgBanner from "../../../assets/accueil/valeurs/bandeauValeurs.png";  // source conservée — perf images
-import bgBanner from "../../../assets/accueil/valeurs/bandeauValeurs.webp";
+import { Image } from "astro:assets";
+// Bandeau : la bande gris-vert est en CSS (.valeurs::before) ; seules les deux illustrations restent des images,
+// extraites de bandeauValeurs.webp (55 Ko, conservé en source) avec le voile de la bande déjà appliqué.
+import poivron from "../../../assets/accueil/valeurs/bandeau-poivron.webp";
+import passoire from "../../../assets/accueil/valeurs/bandeau-passoire.webp";
 import card1 from "../../../assets/accueil/valeurs/card-1.svg";
 import card2 from "../../../assets/accueil/valeurs/card-2.svg";
 import card3 from "../../../assets/accueil/valeurs/card-3.svg";
 import card4 from "../../../assets/accueil/valeurs/card-4.svg";
-// import poivrons from "../../../assets/accueil/valeurs/poivrons.svg";  // SVG conservé — perf images, repasser ici si besoin
-import poivrons from "../../../assets/accueil/valeurs/poivrons.webp";
 
 import { getAccueil } from "../../../lib/contenu";
 
@@ -24,18 +25,20 @@ const valeurs = contenu.bulles.map((bulle, i) => ({ ...bulle, ...cadres[i] }));
 ---
 
 <section class="valeurs">
-  <img src={bgBanner.src} alt="" class="valeurs__bg" aria-hidden="true" />
-  <img src={poivrons.src} alt="" class="valeurs__decor valeurs__decor--poivrons" aria-hidden="true" />
+  <Image src={poivron} alt="" class="valeurs__illu valeurs__illu--poivron" aria-hidden="true" widths={[150, 300]} sizes="9vw" />
+  <Image src={passoire} alt="" class="valeurs__illu valeurs__illu--passoire" aria-hidden="true" widths={[240, 480]} sizes="14vw" />
 
   <div class="valeurs__content">
-    <h2 class="valeurs__title">
+    <h2 class="valeurs__title sr">
       {contenu.titre} <span class="valeurs__title-accent">{contenu.titreAccent}</span>
     </h2>
 
-    <div class="valeurs__grid">
+    {/* Mobile : carrousel horizontal à défilement aimanté (la carte suivante dépasse pour inviter au geste). */}
+    <div class="valeurs__grid sr-group" role="list">
       {
         valeurs.map((valeur) => (
           <div
+            role="listitem"
             class="valeurs__card"
             style={`--card-bg:url(${valeur.bg}); aspect-ratio:${valeur.ratio};`}
           >

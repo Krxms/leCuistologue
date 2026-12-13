@@ -6,17 +6,32 @@ import ValeursSection from "../components/sections/accueil/valeurssection.astro"
 import CommentCaMarche from "../components/sections/accueil/commentcamarche.astro";
 import OffreSection from "../components/sections/accueil/offresection.astro";
 import Temoignages from "../components/sections/accueil/temoignages.astro";
+import FaqAccueil from "../components/sections/accueil/faqaccueil.astro";
 import ZoneIntervention from "../components/sections/accueil/zoneintervention.astro";
+import StickyCta from "../components/sections/accueil/StickyCta.astro";
 import { fetchGoogleReviews } from "../lib/googleReviews";
+import { site } from "../lib/site-data";
 
 // Un seul appel Places par build, partagé par le hero et la section témoignages.
 const resumeAvis = await fetchGoogleReviews();
+
+// Site + page d'accueil : identifie la marque et relie la page à l'entreprise (LocalBusiness, déclaré dans BaseLayout).
+const webSiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${site.url}/#website`,
+  name: site.name,
+  url: `${site.url}/`,
+  inLanguage: "fr-FR",
+  publisher: { "@id": `${site.url}/#business` },
+};
 ---
 
 <BaseLayout
   title="Accueil"
   seoTitle="Cuisinier à domicile dans l'Oise et le Vexin | Le Cuistologue"
-  description="Le Cuistologue prépare chez vous, en une seule session, vos repas de la semaine. Cuisinier à domicile dans l'Oise, le Val-d'Oise, les Yvelines et l'Eure."
+  description="Cuisinier à domicile dans l'Oise, le Val-d'Oise, les Yvelines et l'Eure : vos repas de la semaine préparés chez vous, en une session. 50 % de crédit d'impôt."
+  jsonLd={webSiteJsonLd}
 >
   <Hero resume={resumeAvis} />
   <Presentation />
@@ -24,5 +39,7 @@ const resumeAvis = await fetchGoogleReviews();
   <CommentCaMarche />
   <OffreSection />
   <Temoignages resume={resumeAvis} />
+  <FaqAccueil />
   <ZoneIntervention />
+  <StickyCta />
 </BaseLayout>

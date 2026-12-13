@@ -1,0 +1,130 @@
+---
+import "../../../styles/sections/formules/combien-coute.css";
+import { getFormules } from "../../../lib/contenu";
+import { routineAbonnement } from "../../../lib/formules-data";
+
+// Réponse directe à « combien coûte un cuisinier à domicile ? » (requêtes prix / tarif) : tableau avant / après
+// crédit d'impôt et exemple chiffré, calculés à partir des formules WordPress, donc toujours alignés sur les cartes.
+const formules = await getFormules();
+
+const enNombre = (prix: string) => parseFloat(prix.replace(/[^\d,]/g, "").replace(",", "."));
+const enEuros = (n: number) =>
+  `${n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
+
+const exemple = formules.find((f) => f.misEnAvant) ?? formules[0];
+const totalRoutine = exemple ? enNombre(exemple.routine.prixPlein) * routineAbonnement.sessions : 0;
+---
+
+{formules.length > 0 && (
+  <section class="combien-coute" aria-labelledby="combien-coute-titre">
+    <h2 class="combien-coute__title" id="combien-coute-titre">
+      Combien coûte un <span class="combien-coute__accent">cuisinier à domicile&nbsp;?</span>
+    </h2>
+
+    <p class="combien-coute__lead">
+      Le prix d'une session dépend de la formule et du rythme choisi. Le Cuistologue est un service à la personne :
+      vous bénéficiez de <strong>50&nbsp;% de crédit d'impôt</strong>, déduit immédiatement grâce à
+      l'<a href="/avanceimmediate/">avance immédiate de l'URSSAF</a>. Vous ne payez que la moitié, sans attendre
+      votre déclaration de revenus.
+    </p>
+
+    <div class="combien-coute__table-wrap">
+      <table class="combien-coute__table">
+        <caption class="sr-only">Prix par session, avant et après crédit d'impôt</caption>
+        <thead>
+          <tr>
+            <th scope="col">Formule</th>
+            <th scope="col">Session unique</th>
+            <th scope="col">Routine ({routineAbonnement.semaines} semaines), par session</th>
+          </tr>
+        </thead>
+        <tbody>
+          {formules.map((f) => (
+            <tr data-mise-en-avant={f.misEnAvant ? "" : undefined} data-slug={f.slug}>
+              <th scope="row">
+                {f.titre}
+                <span class="combien-coute__portions">{f.portions}</span>
+              </th>
+              <td data-label="Session unique">
+                <span class="combien-coute__reduit">{f.ponctuelle.prixReduit}</span>
+                <span class="combien-coute__plein">{f.ponctuelle.prixPlein} avant crédit d’impôt</span>
+              </td>
+              <td data-label={`Routine (${routineAbonnement.semaines} semaines), par session`}>
+                <span class="combien-coute__reduit">{f.routine.prixReduit}</span>
+                <span class="combien-coute__plein">{f.routine.prixPlein} avant crédit d’impôt</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="combien-coute__dots" id="combien-coute-dots" aria-hidden="true">
+      {formules.map((_, i) => <button type="button" class="combien-coute__dot" tabindex="-1" data-index={i}></button>)}
+    </div>
+
+    <p class="combien-coute__legende">En grand : prix après crédit d’impôt de 50 %. En dessous : prix avant crédit d’impôt.</p>
+
+    {exemple && (
+      <div class="combien-coute__exemple">
+        <p class="combien-coute__exemple-titre">Exemple concret</p>
+        <p>
+          {exemple.titre} en Routine : {routineAbonnement.sessions} sessions × {exemple.routine.prixPlein} ={" "}
+          {enEuros(totalRoutine)}. Avec l'avance immédiate, vous réglez <strong>{enEuros(totalRoutine / 2)}</strong>,
+          soit {exemple.routine.prixReduit} par semaine pour {exemple.portions.replace(/\s*·\s*/, " (")}).
+        </p>
+      </div>
+    )}
+
+    <p class="combien-coute__note">
+      Le prix couvre la prestation du cuisinier : menus, préparation chez vous, rangement et nettoyage. Les ingrédients
+      restent à votre charge. Je peux aussi faire les courses pour vous, c'est une option (voir ci-dessous).
+    </p>
+  </section>
+)}
+
+<script>
+  // Mobile : les lignes du tableau deviennent des cartes à défilement horizontal (CSS).
+  // Synchronisées dans les deux sens avec les cartes formules plus haut (voir scripts/sync-formules.ts).
+  import { synchroniserCarrousel } from "../../../scripts/sync-formules";
+
+  const mobile = window.matchMedia("(max-width: 767px)");
+  const piste = document.querySelector<HTMLElement>(".combien-coute__table tbody");
+  const cartes = piste ? Array.from(piste.querySelectorAll<HTMLElement>("tr")) : [];
+  const puces = Array.from(document.querySelectorAll<HTMLButtonElement>("#combien-coute-dots .combien-coute__dot"));
+
+  if (piste && cartes.length) {
+    const activer = (i: number) => puces.forEach((p, j) => p.classList.toggle("is-active", j === i));
+
+    const { centrer } = synchroniserCarrousel({
+      piste,
+      cartes,
+      source: "prix",
+      actif: () => mobile.matches,
+      surChangement: activer,
+    });
+
+    // Puces à jour pendant le geste (la synchronisation, elle, attend que le défilement soit posé).
+    const obs = new IntersectionObserver(
+      (entrees) => entrees.forEach((e) => e.isIntersecting && activer(cartes.indexOf(e.target as HTMLElement))),
+      { root: piste, threshold: 0.6 },
+    );
+    cartes.forEach((c) => obs.observe(c));
+    puces.forEach((p, i) => p.addEventListener("click", () => centrer(i, "smooth")));
+
+    // Départ sur la formule mise en avant, tant que rien n'a aligné ce carrousel.
+    let aligne = false;
+    window.addEventListener("formule-vue", () => (aligne = true));
+    piste.addEventListener("touchstart", () => (aligne = true), { passive: true });
+    piste.addEventListener("pointerdown", () => (aligne = true));
+    const depart = Math.max(0, cartes.findIndex((c) => c.hasAttribute("data-mise-en-avant")));
+    const init = () => {
+      if (!mobile.matches || aligne) return;
+      centrer(depart);
+      activer(depart);
+    };
+    init();
+    document.fonts?.ready.then(init);
+    mobile.addEventListener("change", init);
+  }
+</script>

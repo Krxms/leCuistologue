@@ -140,6 +140,17 @@
   }
 }
 
+/* Cinq avis (maximum renvoyé par Google) : 3 + 2 plutôt que 4 + 1 carte orpheline (ou 2 + 2 + 1 sur tablette). */
+@media (min-width: 835px) {
+  .commentaires__grid:has(> .commentaires__card:nth-child(5):last-child) {
+    max-width: 66rem;
+  }
+
+  .commentaires__grid:has(> .commentaires__card:nth-child(5):last-child) .commentaires__card {
+    flex-basis: calc((100% - 2 * 1.5rem) / 3);
+  }
+}
+
 @media (min-width: 835px) and (max-width: 1210px) {
     .commentaires__arrow {
     left: 8%;
@@ -296,4 +307,99 @@
 
 .commentaires__summary-sep {
   color: #bc843c;
+}
+
+/* Avis longs repliés (7 lignes) : cartes de hauteur homogène, sans grands vides sous les avis courts. */
+.commentaires__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+  overflow: hidden;
+}
+
+.commentaires__card.is-open .commentaires__text {
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+}
+
+.commentaires__more {
+  align-self: flex-start;
+  margin-top: -0.75rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-decoration-color: #bc843c;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.commentaires__more:hover,
+.commentaires__more:focus-visible {
+  color: #bc843c;
+}
+
+/* Lien vers la fiche Google : les avis sont vérifiables. */
+.commentaires__google {
+  margin: 2.5rem 0 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+}
+
+.commentaires__google a {
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-decoration-color: #bc843c;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  transition: color 0.2s ease;
+}
+
+.commentaires__google a:hover,
+.commentaires__google a:focus-visible {
+  color: #bc843c;
+}
+
+@media (max-width: 767px) {
+  .commentaires__more {
+    align-self: center;
+  }
+
+  /* Puces : zone tactile de 24 px autour d'un point de 8 px. */
+  .commentaires__dot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    background: none;
+  }
+
+  .commentaires__dot::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background-color: rgba(44, 44, 44, 0.2);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .commentaires__dot--active {
+    background: none;
+  }
+
+  .commentaires__dot--active::before {
+    background-color: #bc843c;
+    transform: scale(1.25);
+  }
+
+  .commentaires__dots {
+    gap: 0;
+    margin-top: 1rem;
+  }
 }

@@ -1,0 +1,71 @@
+/* Barre d'action collante (mobile) : glisse depuis le bas, ne masque jamais le bandeau cookies ni l'appel à l'action final. */
+.sticky-cta {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sticky-cta {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    z-index: 900;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 12px;
+    background-color: rgb(251 248 247 / 0.92);
+    box-shadow: 0 10px 30px rgb(37 61 74 / 0.18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transform: translateY(calc(100% + 1.5rem));
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  .sticky-cta.is-visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sticky-cta__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 46px;
+    border-radius: var(--cta-radius);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: scale 0.12s ease-out, background-color var(--cta-duration) var(--cta-ease);
+  }
+
+  .sticky-cta__btn:active {
+    scale: 0.985;
+  }
+
+  .sticky-cta__btn--primary {
+    flex: 1;
+    background-color: var(--color-ink-soft);
+    color: #fdfbfa;
+  }
+
+  .sticky-cta__btn--call {
+    padding-inline: 1rem;
+    border: var(--cta2-border) solid var(--color-ink-soft);
+    color: var(--color-ink-soft);
+    background-color: #fff;
+    letter-spacing: 0.01em;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .sticky-cta {
+    transition: opacity 0.2s ease;
+    transform: none;
+  }
+}

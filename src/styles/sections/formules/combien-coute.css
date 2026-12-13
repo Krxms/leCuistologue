@@ -1,0 +1,265 @@
+/* « Combien coûte un cuisinier à domicile ? » : tableau des prix avant / après crédit d'impôt + exemple chiffré.
+   Desktop : tableau classique. Mobile : chaque formule devient une carte (libellés repris de data-label). */
+.combien-coute {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 3rem;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+}
+
+.combien-coute .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.combien-coute__title {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  line-height: 1.15;
+  text-align: center;
+  color: var(--color-ink);
+}
+
+.combien-coute__accent {
+  color: var(--color-gold);
+}
+
+.combien-coute__lead {
+  max-width: 46rem;
+  margin: 0 auto 2.5rem;
+  font-size: clamp(1rem, 1.1vw, 1.125rem);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.combien-coute a {
+  color: var(--color-ink-soft);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.combien-coute a:hover,
+.combien-coute a:focus-visible {
+  color: #bc843c;
+}
+
+.combien-coute__table-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #fff;
+  box-shadow: 0 6px 24px rgb(37 61 74 / 0.08);
+}
+
+.combien-coute__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.combien-coute__table thead th {
+  padding: 1rem 1.5rem;
+  background-color: var(--color-ink-soft);
+  color: var(--color-cream);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.combien-coute__table tbody th,
+.combien-coute__table td {
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--color-peach-light);
+  vertical-align: top;
+}
+
+.combien-coute__table tbody th {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.combien-coute__portions {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--color-forest-light);
+}
+
+.combien-coute__reduit {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--color-gold);
+}
+
+.combien-coute__plein {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-forest-light);
+}
+
+/* Puces du carrousel : mobile seulement (voir media query). */
+.combien-coute__dots {
+  display: none;
+  justify-content: center;
+  gap: 0.5rem;
+  /* Même écart carte → puces que sous les cartes formules (56px) : 20px de padding de la piste + 36px. */
+  margin-top: 2.25rem;
+}
+
+/* Identiques aux puces des cartes formules (.pricing-dot, pricing-section.css). */
+.combien-coute__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(37, 61, 74, 0.25);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.combien-coute__dot.is-active {
+  background-color: #bc843c;
+  transform: scale(1.4);
+}
+
+.combien-coute__legende {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-forest-light);
+  text-align: center;
+}
+
+.combien-coute__exemple {
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 12px;
+  background-color: var(--color-peach-light);
+  line-height: 1.6;
+}
+
+.combien-coute__exemple p {
+  margin: 0;
+}
+
+.combien-coute__exemple .combien-coute__exemple-titre {
+  margin-bottom: 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.combien-coute__note {
+  margin: 1.5rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-forest-light);
+}
+
+@media (max-width: 767px) {
+  .combien-coute {
+    padding: 3rem 1.25rem 2rem;
+  }
+
+  .combien-coute__lead {
+    text-align: left;
+  }
+
+  /* Cartes à défilement horizontal aimanté, même montage que les cartes de /formules/ : bord à bord,
+     la carte suivante dépasse pour inviter au geste. */
+  .combien-coute__table-wrap {
+    margin-inline: -1.25rem;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .combien-coute__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .combien-coute__table,
+  .combien-coute__table tr,
+  .combien-coute__table th,
+  .combien-coute__table td {
+    display: block;
+  }
+
+  .combien-coute__table tbody {
+    display: flex;
+    gap: 1rem;
+    padding: 0.25rem 1.25rem 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+
+  .combien-coute__table tbody::-webkit-scrollbar {
+    display: none;
+  }
+
+  .combien-coute__table tr {
+    flex: 0 0 calc(100% - 1.75rem);
+    scroll-snap-align: center;
+    border-radius: 16px;
+    background-color: #fff;
+    box-shadow: 0 6px 20px rgb(37 61 74 / 0.08);
+    overflow: hidden;
+  }
+
+  .combien-coute__table tbody th {
+    border-top: 0;
+    padding: 1.25rem 1.25rem 0.85rem;
+    text-align: center;
+  }
+
+  .combien-coute__table td {
+    padding: 0.85rem 1.25rem;
+    text-align: center;
+  }
+
+  .combien-coute__table td:last-child {
+    padding-bottom: 1.25rem;
+  }
+
+  .combien-coute__table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+
+  .combien-coute__reduit {
+    font-size: 1.6rem;
+  }
+
+  .combien-coute__dots {
+    display: flex;
+  }
+
+  .combien-coute__exemple {
+    padding: 1.25rem;
+  }
+}

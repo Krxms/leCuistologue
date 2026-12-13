@@ -60,28 +60,64 @@
 .footer__social {
   margin-top: 1.5rem;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
 }
 
+/* Pastille : pictogramme + « Retrouvez-moi sur Instagram » ; s'inverse au survol (bleu encre, texte crème). */
 .footer__social-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  /* zone tactile ≥ 44px */
-  width: 44px;
-  height: 44px;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.45rem 1.2rem 0.45rem 0.5rem;
+  border: 1px solid rgb(37 61 74 / 0.22);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.45);
   color: var(--color-ink-soft);
-  transition: color 0.2s ease, transform 0.2s ease;
+  text-decoration: none;
+  transition:
+    background-color var(--cta-duration) var(--cta-ease),
+    border-color var(--cta-duration) var(--cta-ease),
+    color var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease);
+}
+
+.footer__social-icon {
+  flex: 0 0 auto;
+  box-sizing: content-box;
+  padding: 0.45rem;
+  border-radius: 50%;
+  background-color: var(--color-ink-soft);
+  color: #fdfbfa;
+  transition: background-color var(--cta-duration) var(--cta-ease), color var(--cta-duration) var(--cta-ease);
+}
+
+.footer__social-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
 }
 
 .footer__social-link:hover,
 .footer__social-link:focus-visible {
-  color: var(--color-ink);
-  transform: translateY(-2px);
+  background-color: var(--color-ink-soft);
+  border-color: var(--color-ink-soft);
+  color: #fdfbfa;
+  translate: 0 -1px;
+}
+
+.footer__social-link:hover .footer__social-icon,
+.footer__social-link:focus-visible .footer__social-icon {
+  background-color: #fdfbfa;
+  color: var(--color-ink-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer__social-link {
+  .footer__social-link,
+  .footer__social-icon {
     transition: none;
   }
 }

@@ -152,7 +152,7 @@
   transform: rotate(4deg);
 }
 
-/* Chapeau au-dessus du H1 : filet or (charte : or réservé aux grands titres et pictos, donc texte en bleu encre), étoiles dorées et note Google. */
+/* Chapeau au-dessus du H1 : étoiles dorées et note Google (texte en bleu encre : or réservé aux grands titres et pictos). */
 .hero__eyebrow {
   position: relative;
   display: flex;
@@ -160,24 +160,12 @@
   align-items: center;
   gap: 0.5rem 0.9rem;
   margin: 0 0 1.25rem;
-  padding-top: 1.1rem;
   font-family: var(--font-display);
   font-size: clamp(0.85rem, 1vw, 1rem);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-soft);
-}
-
-.hero__eyebrow::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 2.5rem;
-  height: 3px;
-  border-radius: 2px;
-  background-color: #bc843c;
 }
 
 .hero__eyebrow-stars {
@@ -221,13 +209,17 @@
   gap: 1rem;
 }
 
-.hero__zone {
-  display: none;
-  margin-top: 1.25rem;
-  width: 100%;
-  text-align: center;
+/* Première ligne du H1 : métier + zone, en petit au-dessus du titre (lisible par Google et les assistants, discret visuellement). */
+.hero__title > .hero__kicker {
+  display: block;
+  max-width: 34rem;
+  margin-bottom: 0.9rem;
+  white-space: normal;
   font-family: var(--font-body);
-  font-size: 1.1rem;
+  font-size: clamp(0.8rem, 0.95vw, 0.95rem);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.06em;
   color: var(--color-ink-soft);
 }
 
@@ -237,7 +229,7 @@
   justify-content: center;
   height: 46px;
   padding-inline: 2.5rem;
-  border-radius: 4px;
+  border-radius: var(--cta-radius);
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 1rem;
@@ -247,11 +239,25 @@
 .btn--primary {
   background-color: var(--color-ink-soft);
   color: #fdfbfa;
-  transition: background-color 0.2s ease;
+  box-shadow: var(--cta-shadow);
+  transition:
+    background-color var(--cta-duration) var(--cta-ease),
+    box-shadow var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease),
+    scale 0.12s ease-out;
 }
 
-.btn--primary:hover {
-  background-color: #1a2b35;
+.btn--primary:hover,
+.btn--primary:focus-visible {
+  background-color: var(--cta-ink-hover);
+  box-shadow: var(--cta-shadow-hover);
+  translate: 0 -1px;
+}
+
+.btn:active {
+  translate: 0 0;
+  scale: 0.985;
+  transition-duration: 0.08s;
 }
 
 @property --btn-sweep {
@@ -262,23 +268,34 @@
 
 .btn--secondary {
   position: relative;
-  background-color: transparent;
-  border: 2px solid var(--color-ink-soft);
+  background-color: var(--cta2-bg);
+  border: var(--cta2-border) solid var(--color-ink-soft);
   color: var(--color-ink-soft);
-  transition: border-color 800ms ease;
+  letter-spacing: 0.01em;
+  box-shadow: var(--cta2-shadow);
+  transition:
+    border-color 800ms ease,
+    background-color var(--cta-duration) var(--cta-ease),
+    box-shadow var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease),
+    scale 0.12s ease-out;
 }
 
-.btn--secondary:hover {
+.btn--secondary:hover,
+.btn--secondary:focus-visible {
   border-color: var(--color-gold);
+  background-color: var(--cta2-bg-hover);
+  box-shadow: var(--cta2-shadow-hover);
+  translate: 0 -1px;
 }
 
 /* Anneau animé : conic-gradient masqué sur l'épaisseur de la bordure (padding-box / mask-composite) ; la bordure réelle sert de filet de secours dessous. */
 .btn--secondary::after {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: calc(-1 * var(--cta2-border));
   border-radius: inherit;
-  padding: 2px;
+  padding: var(--cta2-border);
   --btn-sweep: 0deg;
   background: conic-gradient(from 90deg, var(--color-gold) var(--btn-sweep), var(--color-ink-soft) var(--btn-sweep));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -289,7 +306,8 @@
   transition: --btn-sweep 800ms ease;
 }
 
-.btn--secondary:hover::after {
+.btn--secondary:hover::after,
+.btn--secondary:focus-visible::after {
   --btn-sweep: 360deg;
 }
 
@@ -395,13 +413,21 @@
     letter-spacing: 0em;
   }
 
+  /* Même largeur que la première ligne du titre (« UNE FAÇON »), centrée. */
+  .hero__title > .hero__kicker {
+    max-width: 17.1rem;
+    margin-inline: auto;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
   .hero__description {
     width: 34ch;
     margin-inline: auto;
     line-height: 1.1;
   }
 
-  /* Chapeau centré, de la largeur de « UNE FAÇON » (titre fixé à 2.9rem en mobile, soit ≈ 17.1rem), sans filet or. */
+  /* Chapeau centré, de la largeur de « UNE FAÇON » (titre fixé à 2.9rem en mobile, soit ≈ 17.1rem). */
   .hero__eyebrow {
     flex-wrap: nowrap;
     justify-content: space-between;
@@ -413,10 +439,6 @@
     font-size: 0.75rem;
     letter-spacing: 0.05em;
     white-space: nowrap;
-  }
-
-  .hero__eyebrow::before {
-    display: none;
   }
 
   .hero__eyebrow-star {

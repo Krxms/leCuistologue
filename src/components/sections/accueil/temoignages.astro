@@ -17,16 +17,20 @@ const etoilesPleines = Math.round(note);
 
 // Titre et message « sans avis » : éditables dans WordPress (page Accueil). Les avis viennent de Google.
 const { temoignages } = await getAccueil();
+
+// Lien vers la fiche d'avis Google (preuve sociale vérifiable) : même identifiant de lieu que l'API Places.
+const placeId = import.meta.env.GOOGLE_PLACE_ID as string | undefined;
+const lienAvis = placeId ? `https://search.google.com/local/reviews?placeid=${encodeURIComponent(placeId)}` : null;
 ---
 
 <section class="commentaires">
-  <div class="commentaires__header">
-    <img src={arrow.src} alt="" class="commentaires__arrow" aria-hidden="true" />
+  <div class="commentaires__header sr">
+    <img src={arrow.src} alt="" class="commentaires__arrow" aria-hidden="true" loading="lazy" decoding="async" />
     <h2 class="commentaires__title">
       {temoignages.titre}
       <span class="commentaires__title-accent">
         {temoignages.titreAccent}
-        <img src={underline.src} alt="" class="commentaires__underline" aria-hidden="true" />
+        <img src={underline.src} alt="" class="commentaires__underline" aria-hidden="true" loading="lazy" decoding="async" />
       </span>
     </h2>
   </div>
@@ -38,6 +42,8 @@ const { temoignages } = await getAccueil();
           <img
             src={star.src}
             alt=""
+            loading="lazy"
+            decoding="async"
             class:list={["commentaires__summary-star", i >= etoilesPleines && "commentaires__summary-star--vide"]}
           />
         ))}
@@ -52,16 +58,18 @@ const { temoignages } = await getAccueil();
 
   {avis.length > 0 ? (
     <div class="commentaires__carousel">
-      <div class="commentaires__grid" id="commentaires-grid">
+      <div class="commentaires__grid sr-group" id="commentaires-grid">
         {
           avis.map((item) => (
             <div class="commentaires__card">
               <div class="commentaires__stars">
                 {[...Array(item.note)].map(() => (
-                  <img src={star.src} alt="" aria-hidden="true" />
+                  <img src={star.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                 ))}
               </div>
+              {/* Avis long : texte replié à quelques lignes, « Lire la suite » n'apparaît que s'il déborde (script plus bas). */}
               <p class="commentaires__text">{item.texte}</p>
+              <button type="button" class="commentaires__more" aria-expanded="false" hidden>Lire la suite</button>
               <div class="commentaires__meta">
                 <p class="commentaires__name">{item.nom}</p>
                 {item.role && <p class="commentaires__role">{item.role}</p>}
@@ -81,6 +89,12 @@ const { temoignages } = await getAccueil();
     </div>
   ) : (
     <p class="commentaires__soon">{temoignages.messageVide}</p>
+  )}
+
+  {lienAvis && total > 0 && (
+    <p class="commentaires__google">
+      <a href={lienAvis} target="_blank" rel="noopener noreferrer">Voir tous les avis sur Google</a>
+    </p>
   )}
 </section>
 
@@ -117,4 +131,17 @@ const { temoignages } = await getAccueil();
 
     setActive(0);
   }
+
+  // « Lire la suite » : n'apparaît que pour les avis réellement tronqués ; déplie / replie le texte.
+  document.querySelectorAll<HTMLElement>(".commentaires__card").forEach((carte) => {
+    const texte = carte.querySelector<HTMLElement>(".commentaires__text");
+    const bouton = carte.querySelector<HTMLButtonElement>(".commentaires__more");
+    if (!texte || !bouton) return;
+    if (texte.scrollHeight > texte.clientHeight + 2) bouton.hidden = false;
+    bouton.addEventListener("click", () => {
+      const ouvert = carte.classList.toggle("is-open");
+      bouton.setAttribute("aria-expanded", String(ouvert));
+      bouton.textContent = ouvert ? "Réduire" : "Lire la suite";
+    });
+  });
 </script>

@@ -25,6 +25,22 @@
 /* Hauteur des bandeaux CTA de bas de page (Formules, À propos), alignée sur celle du bandeau « Crédit d'impôt » : ≈ 579px à 1024px, ≈ 528px dès ~1210px, sans croître avec la largeur d'écran. */
 :root {
   --bandeau-h: clamp(33rem, calc(831px - 24.6vw), 36.2rem);
+
+  /* Boutons (CTA) : un seul langage partout. Survol = fond qui fonce + ombre courte qui se diffuse + 1px de
+     soulèvement ; pression = léger enfoncement. Courbe douce, sans rebond. */
+  --cta-radius: 6px;
+  --cta-height: 50px;
+  --cta-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --cta-duration: 0.3s;
+  --cta-ink-hover: #1a2b35;
+  --cta-shadow: 0 1px 2px rgb(37 61 74 / 0.12);
+  --cta-shadow-hover: 0 10px 20px -12px rgb(37 61 74 / 0.55), 0 2px 4px rgb(37 61 74 / 0.08);
+  /* CTA secondaires : voile clair (lisible sur les fonds rose et pêche), filet encre fin, anneau doré au survol. */
+  --cta2-bg: rgb(255 255 255 / 0.62);
+  --cta2-bg-hover: #fff;
+  --cta2-border: 1.5px;
+  --cta2-shadow: 0 1px 2px rgb(37 61 74 / 0.08);
+  --cta2-shadow-hover: 0 8px 18px -12px rgb(37 61 74 / 0.45), 0 1px 3px rgb(37 61 74 / 0.06);
 }
 
 html {
@@ -71,9 +87,75 @@ main {
   transform: translateY(0);
 }
 
+/* Révélation au défilement, 100 % CSS (animations pilotées par le scroll) : aucun JavaScript, aucun coût sur le LCP.
+   Navigateurs sans prise en charge : contenu affiché normalement. `translate` (et non `transform`) pour ne pas écraser
+   les rotations / retournements déjà posés sur certains éléments. Désactivé si l'utilisateur limite les animations. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sr {
+      animation: sr-apparition linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 60%;
+    }
+
+    .sr-group > * {
+      animation: sr-apparition linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+
+    .sr-group > :nth-child(2) { animation-range: entry 12% entry 62%; }
+    .sr-group > :nth-child(3) { animation-range: entry 19% entry 69%; }
+    .sr-group > :nth-child(4) { animation-range: entry 26% entry 76%; }
+    .sr-group > :nth-child(5) { animation-range: entry 33% entry 83%; }
+  }
+}
+
+@keyframes sr-apparition {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 .photo-placeholder {
   background: linear-gradient(135deg, var(--color-peach-light), var(--color-sage-light));
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Bord irrégulier, côtés droits : l'aplat du bloc passe sur ::before, déformé par un filtre SVG de déplacement
+   (#bord-irregulier-a / -b, définis dans BaseLayout.astro). Seul le contour tremble ; le contenu reste net.
+   Usage : classe .bord-irregulier sur le bloc (qui doit être positionné), couleur dans --bord-fond,
+   et plus de background-color sur le bloc lui-même. Sans --bord-fond, rien n'est peint. */
+.filtres-svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.bord-irregulier {
+  isolation: isolate;
+}
+
+.bord-irregulier::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--bord-fond, transparent);
+  filter: url(#bord-irregulier-a);
+  pointer-events: none;
+  transition: background-color 0.15s ease;
+}
+
+.bord-irregulier:nth-child(even)::before {
+  filter: url(#bord-irregulier-b);
 }

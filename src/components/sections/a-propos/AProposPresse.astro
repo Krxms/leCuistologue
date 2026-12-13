@@ -1,0 +1,24 @@
+---
+import "../../../styles/sections/a-propos/a-propos-presse.css";
+import { getAPropos } from "../../../lib/contenu";
+
+// Titre, source, date, titre de l'article et lien : éditables dans WordPress (page « Le Cuistologue », voir lib/contenu.ts). Masquable.
+const { presse } = await getAPropos();
+const dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const date = presse.date ? new Date(presse.date) : null;
+const dateValide = date && !Number.isNaN(date.getTime());
+---
+
+{presse.afficher && (
+  <section class="a-propos-presse" aria-labelledby="a-propos-presse-titre">
+    <h2 class="a-propos-presse__title" id="a-propos-presse-titre">{presse.titre}</h2>
+
+    <a class="a-propos-presse__card" href={presse.url} target="_blank" rel="noopener noreferrer">
+      <p class="a-propos-presse__journal">{presse.journal}</p>
+      <p class="a-propos-presse__headline">{presse.titreArticle}</p>
+      {dateValide && (
+        <time class="a-propos-presse__date" datetime={date.toISOString().slice(0, 10)}>{dateFmt.format(date)}</time>
+      )}
+    </a>
+  </section>
+)}

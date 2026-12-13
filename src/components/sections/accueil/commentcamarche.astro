@@ -10,6 +10,7 @@ import step3 from "../../../assets/accueil/howto/howto3.webp";
 import connect1 from "../../../assets/accueil/howto/howto-connect1.svg";
 import connect2 from "../../../assets/accueil/howto/howto-connect2.svg";
 import { getAccueil } from "../../../lib/contenu";
+import { Image } from "astro:assets";
 
 // Titre, sous-titre et textes des 3 étapes : éditables dans WordPress (page Accueil, voir lib/contenu.ts). Illustrations et cadrages : fixes.
 const { commentCaMarche } = await getAccueil();
@@ -43,7 +44,7 @@ const etapes = [
 ---
 
 <section id="comment-ca-marche" class="howto">
-  <div class="howto__title-block">
+  <div class="howto__title-block sr">
     <h2 class="howto__title">
       <span class="howto__title-line">{commentCaMarche.titre}</span>
       <span class="howto__title-line howto__title-line--accent">{commentCaMarche.titreAccent}</span>
@@ -51,16 +52,18 @@ const etapes = [
     <p class="howto__subtitle">{commentCaMarche.sousTitre}</p>
   </div>
 
-  <div class="howto__steps">
+  <div class="howto__steps sr-group">
     {
       etapes.map((etape, i) => (
         <>
           <div class="howto__step">
-            <img
-              src={etape.image.src}
+            <Image
+              src={etape.image}
               alt={etape.alt}
               class="howto__step-illustration"
               style={`aspect-ratio:${etape.ratio}`}
+              widths={[120, 240, 380, 760]}
+              sizes="(max-width: 767px) 104px, (max-width: 1210px) 22vw, 19vw"
             />
             <div class="howto__step-heading">
               <span class="howto__step-number">{etape.numero}</span>
@@ -82,6 +85,8 @@ const etapes = [
               alt=""
               class="howto__connector"
               aria-hidden="true"
+              loading="lazy"
+              decoding="async"
             />
           )}
         </>

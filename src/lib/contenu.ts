@@ -242,13 +242,35 @@ export interface Petale {
   accent: string;
 }
 
+export interface Presse {
+  afficher: boolean;
+  titre: string;
+  journal: string;
+  /** Date ISO (AAAA-MM-JJ). */
+  date: string;
+  titreArticle: string;
+  url: string;
+  lienTexte: string;
+}
+
 export interface ContenuAPropos {
   titre: string;
   sousTitre: string;
   petales: Petale[];
+  presse: Presse;
 }
 
-const APROPOS_DEFAUT: ContenuAPropos = {
+const PRESSE_DEFAUT: Presse = {
+  afficher: true,
+  titre: "Dans la presse",
+  journal: "Oise Hebdo",
+  date: "2026-11-20",
+  titreArticle: "Dans le Vexin, Bruno Pereira Vaz est devenu « cuistologue », cuisinier à domicile pour les repas du quotidien",
+  url: "https://www.oisehebdo.fr/2026/11/20/vexin-bruno-pereira-vaz-cuistologue-cuisinier-a-domicile/",
+  lienTexte: "Lire l'article",
+};
+
+const APROPOS_DEFAUT: Omit<ContenuAPropos, "presse"> = {
   titre: "Bruno Pereira Vaz",
   sousTitre: "Le goût du lien",
   petales: [
@@ -309,11 +331,13 @@ async function chargerAPropos(): Promise<ContenuAPropos> {
   const petalesChamps = [1, 2, 3, 4, 5]
     .map((n) => `petale${n}Titre petale${n}Contenu petale${n}Accroche`)
     .join(" ");
-  const donnees = await requeteCms<{ page?: { pageAPropos?: Record<string, unknown> | null } | null }>(
+  const donnees = await requeteCms<{ page?: { pageAPropos?: Record<string, unknown> | null; aProposPresse?: Record<string, unknown> | null } | null }>(
     "a-propos",
-    `{ page(id: "/le-cuistologue/", idType: URI) { pageAPropos { titre sousTitre ${petalesChamps} } } }`,
+    `{ page(id: "/le-cuistologue/", idType: URI) { pageAPropos { titre sousTitre ${petalesChamps} }
+      aProposPresse { presseAfficher presseTitre presseJournal presseDate presseTitreArticle presseUrl presseLienTexte } } }`,
   );
   const c = donnees?.page?.pageAPropos ?? {};
+  const pr = donnees?.page?.aProposPresse ?? {};
 
   return {
     titre: texte(c.titre, APROPOS_DEFAUT.titre),
@@ -324,6 +348,15 @@ async function chargerAPropos(): Promise<ContenuAPropos> {
       paras: paragraphes(c[`petale${i + 1}Contenu`], p.paras),
       accent: texte(c[`petale${i + 1}Accroche`], p.accent),
     })),
+    presse: {
+      afficher: typeof pr.presseAfficher === "boolean" ? pr.presseAfficher : PRESSE_DEFAUT.afficher,
+      titre: texte(pr.presseTitre, PRESSE_DEFAUT.titre),
+      journal: texte(pr.presseJournal, PRESSE_DEFAUT.journal),
+      date: texte(pr.presseDate, PRESSE_DEFAUT.date),
+      titreArticle: texte(pr.presseTitreArticle, PRESSE_DEFAUT.titreArticle),
+      url: texte(pr.presseUrl, "").startsWith("https://") ? texte(pr.presseUrl, "") : PRESSE_DEFAUT.url,
+      lienTexte: texte(pr.presseLienTexte, PRESSE_DEFAUT.lienTexte),
+    },
   };
 }
 

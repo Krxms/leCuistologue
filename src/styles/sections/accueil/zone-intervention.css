@@ -47,14 +47,24 @@
   gap: 0.75rem;
 }
 
-.zone-intervention__list li {
+.zone-intervention__list a {
+  display: inline-block;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--color-ink-soft);
+  text-decoration: none;
   background-color: #DAA35B;
   border-radius: 999px;
   padding: 0.55rem 1.4rem;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zone-intervention__list a:hover,
+.zone-intervention__list a:focus-visible {
+  background-color: #e3b46f;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgb(188 132 60 / 0.25);
 }
 
 .zone-intervention__note {
@@ -89,8 +99,120 @@
   color: var(--color-gold);
 }
 
+/* Appel à l'action de fin de page. */
+.zone-intervention__actions {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.zone-intervention__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 50px;
+  padding-inline: 2rem;
+  border-radius: var(--cta-radius);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  transition:
+    background-color var(--cta-duration) var(--cta-ease),
+    border-color var(--cta-duration) var(--cta-ease),
+    box-shadow var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease),
+    scale 0.12s ease-out;
+}
+
+.zone-intervention__btn--primary {
+  background-color: var(--color-ink-soft);
+  color: #fdfbfa;
+  box-shadow: var(--cta-shadow);
+}
+
+.zone-intervention__btn--primary:hover,
+.zone-intervention__btn--primary:focus-visible {
+  background-color: var(--cta-ink-hover);
+  box-shadow: var(--cta-shadow-hover);
+  translate: 0 -1px;
+}
+
+/* Secondaire : même comportement que les autres CTA secondaires du site (hero, À propos, FAQ) :
+   fond transparent, filet encre, anneau doré qui fait le tour au survol. */
+@property --btn-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.zone-intervention__btn--secondary {
+  position: relative;
+  background-color: var(--cta2-bg);
+  border: var(--cta2-border) solid var(--color-ink-soft);
+  color: var(--color-ink-soft);
+  letter-spacing: 0.01em;
+  box-shadow: var(--cta2-shadow);
+  transition:
+    border-color 800ms ease,
+    background-color var(--cta-duration) var(--cta-ease),
+    box-shadow var(--cta-duration) var(--cta-ease),
+    translate var(--cta-duration) var(--cta-ease),
+    scale 0.12s ease-out;
+}
+
+.zone-intervention__btn--secondary:hover,
+.zone-intervention__btn--secondary:focus-visible {
+  border-color: var(--color-gold);
+  background-color: var(--cta2-bg-hover);
+  box-shadow: var(--cta2-shadow-hover);
+  translate: 0 -1px;
+}
+
+.zone-intervention__btn--secondary::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--cta2-border));
+  border-radius: inherit;
+  padding: var(--cta2-border);
+  --btn-sweep: 0deg;
+  background: conic-gradient(from 90deg, var(--color-gold) var(--btn-sweep), var(--color-ink-soft) var(--btn-sweep));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: --btn-sweep 800ms ease;
+}
+
+.zone-intervention__btn--secondary:hover::after,
+.zone-intervention__btn--secondary:focus-visible::after {
+  --btn-sweep: 360deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone-intervention__btn--secondary,
+  .zone-intervention__btn--secondary::after {
+    transition: none;
+  }
+}
+
+.zone-intervention__btn:active {
+  translate: 0 0;
+  scale: 0.985;
+  transition-duration: 0.08s;
+}
+
 @media (max-width: 767px) {
   .zone-intervention {
     padding: 4rem 1.5rem;
+  }
+
+  .zone-intervention__btn {
+    width: 100%;
+    max-width: 20rem;
   }
 }

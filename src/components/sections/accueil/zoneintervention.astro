@@ -1,16 +1,14 @@
 ---
 import "../../../styles/sections/accueil/zone-intervention.css";
-import { areaNames } from "../../../lib/site-data";
+import { site } from "../../../lib/site-data";
 import { getAccueil } from "../../../lib/contenu";
 
 // Titre, texte, note et bouton : éditables dans WordPress (page Accueil, voir lib/contenu.ts). La liste des départements vient de site-data.
 const { zone } = await getAccueil();
-
-const zones = areaNames;
 ---
 
-<section class="zone-intervention">
-  <svg class="zone-intervention__shape" viewBox="0 0 100 100" preserveAspectRatio="none">
+<section class="zone-intervention" id="zone">
+  <svg class="zone-intervention__shape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="zone-intervention-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#fbd9db" />
@@ -23,13 +21,16 @@ const zones = areaNames;
     />
   </svg>
 
-  <div class="zone-intervention__content">
+  <div class="zone-intervention__content sr">
     <h2 class="zone-intervention__title">{zone.titre}</h2>
     <p class="zone-intervention__text">{zone.texte}</p>
 
+    {/* Chaque département mène à sa page locale (maillage interne pour le référencement local). */}
     <ul class="zone-intervention__list">
-      {zones.map((zone) => (
-        <li>{zone}</li>
+      {site.areas.map((a) => (
+        <li>
+          <a href={`/cuisinier-a-domicile-${a.slug}/`} title={`Cuisinier à domicile dans ${a.prep}`}>{a.name}</a>
+        </li>
       ))}
     </ul>
 
@@ -38,5 +39,16 @@ const zones = areaNames;
     </p>
 
     <a href="/zone-intervention/" class="zone-intervention__link">{zone.bouton}</a>
+
+    {/* Appel à l'action de fin de page : devis ou appel direct. */}
+    <div class="zone-intervention__actions">
+      <a href="/contact/" class="zone-intervention__btn zone-intervention__btn--primary">Demander un devis</a>
+      <a href={site.phone.href} class="zone-intervention__btn zone-intervention__btn--secondary">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" />
+        </svg>
+        {site.phone.display}
+      </a>
+    </div>
   </div>
 </section>

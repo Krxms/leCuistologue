@@ -39,8 +39,9 @@ const titreFin = hero.titreFin.split("|").map((ligne) => ligne.trim());
   />
 </div>
 
-  <img src={brocoli.src} alt="" class="hero__decor hero__decor--brocoli" aria-hidden="true" />
-  <img src={potato.src} alt="" class="hero__decor hero__decor--potato" aria-hidden="true" />
+  {/* Décors affichés en mobile seulement : chargement différé (jamais téléchargés en desktop où ils sont masqués) et taille réelle d'affichage. */}
+  <Image src={brocoli} alt="" class="hero__decor hero__decor--brocoli" aria-hidden="true" widths={[130, 260]} sizes="130px" />
+  <Image src={potato} alt="" class="hero__decor hero__decor--potato" aria-hidden="true" widths={[100, 200]} sizes="20vw" />
 
   <div class="hero__content">
     {resume.total > 0 && (
@@ -60,7 +61,9 @@ const titreFin = hero.titreFin.split("|").map((ligne) => ligne.trim());
       </p>
     )}
 
+    {/* Le métier et la zone ouvrent le H1 (référencement : « cuisinier à domicile » + départements), en petit au-dessus du titre visuel. */}
     <h1 class="hero__title">
+      <span class="hero__kicker">{hero.zone}</span>
       <span>{hero.titreDebut} <span class="hero__title_colorspan">{hero.titreAccent}</span></span>{" "}
       <span>{titreFin.map((ligne, i) => (<>{i > 0 && <br />}{i > 0 && " "}{ligne}</>))}</span>
       {/* Le <br> n'agit qu'en mobile (masqué dès 768px, voir hero.css). */}
@@ -73,8 +76,6 @@ const titreFin = hero.titreFin.split("|").map((ligne) => ligne.trim());
         <a href="/formules/" class="btn btn--primary">{hero.boutonPrincipal}</a>
         <a href="/contact/" class="btn btn--secondary">{hero.boutonSecondaire}</a>
       </div>
-
-      <p class="hero__zone">{hero.zone}</p>
     </div>
 
     <img src={heroArrow.src} alt="" class="hero__arrow" aria-hidden="true" />

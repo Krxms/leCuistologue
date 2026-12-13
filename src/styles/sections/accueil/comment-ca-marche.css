@@ -148,6 +148,8 @@
   }
 }
 
+/* Mobile : trois rangées compactes (illustration à gauche, texte à droite) au lieu de trois grandes vignettes empilées
+   (≈ 1 400 px de défilement ramenés à ≈ 450 px), sans connecteur entre les étapes. */
 @media (max-width: 767px) {
   .howto {
     padding: 2.5rem 1.5rem 4.5rem;
@@ -155,17 +157,59 @@
 
   .howto__subtitle {
     font-size: 1.1rem;
-    margin-bottom: 5rem;
+    margin-bottom: 2.5rem;
   }
 
   .howto__steps {
+    position: relative;
     flex-direction: column;
-    gap: 4rem;
+    align-items: stretch;
+    gap: 1.75rem;
+    max-width: 24rem;
+    margin: 2rem auto 0;
   }
 
   .howto__step {
-    width: 75%;
-    max-width: 300px;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 1rem;
+    align-items: center;
+    text-align: left;
+  }
+
+  .howto__step-illustration {
+    grid-row: 1 / span 2;
+    width: 118px;
+  }
+
+  .howto__step-heading {
+    margin-top: 0;
+    justify-content: flex-start;
+    align-self: end;
+  }
+
+  .howto__step-number {
+    font-size: 1.5rem;
+  }
+
+  .howto__step-title {
+    text-align: left;
+    font-size: 1.05rem;
+  }
+
+  .howto__step-title br {
+    display: none;
+  }
+
+  .howto__step-text {
+    margin-top: 0.25rem;
+    align-self: start;
+    font-size: 0.95rem;
   }
 
   .howto__connector {

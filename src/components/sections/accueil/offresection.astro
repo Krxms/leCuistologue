@@ -17,11 +17,11 @@ const prestations = offre.prestations;
 <section class="offre">
   <div class="offre__inner">
     <div class="offre__header">
-      <div class="offre__title-row">
+      <div class="offre__title-row sr">
         <h2 class="offre__title">
           {offre.titre} <br class="offre__title-br" /><span class="offre__titleAccent">{offre.titreAccent}</span>
         </h2>
-        <img src={titleIcon.src} alt="" class="offre__title-icon" aria-hidden="true" />
+        <img src={titleIcon.src} alt="" class="offre__title-icon" aria-hidden="true" loading="lazy" decoding="async" />
       </div>
 
       <p class="offre__description">
@@ -36,7 +36,7 @@ const prestations = offre.prestations;
 
       <p class="offre__include-label">{offre.listeTitre}</p>
 
-      <div class="offre__checklist-wrap">
+      <div class="offre__checklist-wrap bord-irregulier sr">
         <ul class="offre__checklist">
           {
             prestations.map((item) => (
@@ -48,7 +48,7 @@ const prestations = offre.prestations;
         </ul>
       </div>
 
-      <div class="offre__price-block">
+      <div class="offre__price-block sr">
         <p class="offre__price">
           <span class="offre__price-label">{offre.prixLabel}</span>
           <span class="offre__price-line">
@@ -56,10 +56,14 @@ const prestations = offre.prestations;
             <span class="offre__price-label">{offre.prixUnite}</span>
           </span>
         </p>
+        {/* Le prix « à partir de » est un prix après crédit d'impôt : on le dit, avec le lien vers l'explication (argument n°1 de conversion). */}
+        <p class="offre__credit">
+          après <a href="/avanceimmediate/">50 % de crédit d'impôt</a>, déduits immédiatement
+        </p>
 
         {offre.promoAfficher && (
           <div class="offre__promo">
-            <img src={serviceInfoBg.src} alt="" class="offre__promo-bg" aria-hidden="true" />
+            <img src={serviceInfoBg.src} alt="" class="offre__promo-bg" aria-hidden="true" loading="lazy" decoding="async" />
             <p class="offre__promo-text" set:html={offre.promoHtml} />
           </div>
         )}
@@ -68,7 +72,7 @@ const prestations = offre.prestations;
       </div>
     </div>
 
-    <img src={arrow.src} alt="" class="offre__arrow" aria-hidden="true" />
+    <img src={arrow.src} alt="" class="offre__arrow" aria-hidden="true" loading="lazy" decoding="async" />
 
     <Image
       src={photoMain}

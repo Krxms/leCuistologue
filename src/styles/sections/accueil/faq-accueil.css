@@ -1,0 +1,48 @@
+/* FAQ courte de l'accueil : reprend le style des accordéons de la page FAQ, sans ses marges propres à l'en-tête de page. */
+.faq-accueil .faq-accordion {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 2rem 1.5rem 6rem;
+}
+
+.faq-accueil .faq-accordion__header {
+  margin-bottom: 2.5rem;
+}
+
+/* Titre aligné sur les autres titres de section de l’accueil (sur /faq/, ce même style sert de sous-titre). */
+.faq-accueil .faq-accordion__title {
+  font-weight: 800;
+  font-size: clamp(1.6rem, 2.4vw, 2.5rem);
+}
+
+.faq-accueil__more {
+  margin: 2rem 0 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+}
+
+.faq-accueil__more a {
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-decoration-color: #bc843c;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  transition: color 0.2s ease;
+}
+
+.faq-accueil__more a:hover,
+.faq-accueil__more a:focus-visible {
+  color: #bc843c;
+}
+
+@media (max-width: 767px) {
+  .faq-accueil .faq-accordion {
+    padding: 1rem 1.25rem 4.5rem;
+  }
+
+  .faq-accueil .faq-accordion__header {
+    margin-bottom: 1.75rem;
+  }
+}

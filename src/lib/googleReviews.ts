@@ -24,8 +24,15 @@ interface AvisPlacesApi {
   authorAttribution?: { displayName?: string };
 }
 
-/** Avis Google via Places API (New), lus au build (site statique) : un appel par déploiement. */
-export async function fetchGoogleReviews(): Promise<ResumeAvis> {
+/** Avis Google via Places API (New), lus au build (site statique) : un seul appel par déploiement,
+ *  partagé par toutes les pages qui les affichent (accueil, pages départementales). */
+let enCours: Promise<ResumeAvis> | null = null;
+export function fetchGoogleReviews(): Promise<ResumeAvis> {
+  enCours ??= chargerAvis();
+  return enCours;
+}
+
+async function chargerAvis(): Promise<ResumeAvis> {
   const apiKey = import.meta.env.GOOGLE_PLACES_API_KEY;
   const placeId = import.meta.env.GOOGLE_PLACE_ID;
 

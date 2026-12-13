@@ -14,7 +14,7 @@ const questions = await getFaq();
 
   <div class="faq-accordion__grid">
     {questions.map((item) => (
-      <details class="faq-accordion__item" name="faq">
+      <details class="faq-accordion__item bord-irregulier" name="faq">
         <summary class="faq-accordion__question">
           <span class="faq-accordion__question-text">{item.q}</span>
           <span class="faq-accordion__icon" aria-hidden="true"></span>

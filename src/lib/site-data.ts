@@ -39,7 +39,9 @@ export const site = {
    * `contexte` ne contient que des faits géographiques vérifiés (INSEE, BANATIC, PNR du Vexin français) ;
    * à faire valider par le client avant publication définitive.
    * Réponses de FAQ : reprises de /faq (zone, contenants, régimes, présence, courses), jamais inventées.
-   * metaDesc : 140 à 160 caractères.
+   * metaDesc : 140 à 160 caractères. « {prixMin} » y est remplacé au build par le plus petit prix après crédit
+   * d'impôt des formules (WordPress), pour rester juste si les tarifs changent.
+   * seoTitle (facultatif) : balise <title> propre à la zone, 60 caractères au plus suffixe compris.
    */
   areas: [
     {
@@ -51,7 +53,7 @@ export const site = {
       secteur: "Ouest de l'Oise",
       communes: ["Beauvais", "Chaumont-en-Vexin", "Méru", "Trie-Château", "Auneuil", "Noailles"],
       intro:
-        "Le Cuistologue est installé dans l'Oise, au cœur du Vexin. Il vient cuisiner chez vous à Beauvais, Chaumont-en-Vexin, Méru, Trie-Château, Auneuil et Noailles.",
+        "Le Cuistologue, chef à domicile installé dans l'Oise, au cœur du Vexin, vient cuisiner chez vous à Beauvais, Chaumont-en-Vexin, Méru, Trie-Château, Auneuil et Noailles.",
       contexte:
         "Entre Beauvais, préfecture de l'Oise, et les villages du Vexin, les plateaux agricoles laissent la place à des trajets parfois longs et à des semaines bien remplies. C'est ici que j'ai mes habitudes : une seule venue pour préparer la semaine, plutôt que des soirées passées à courir après l'heure du dîner.",
       pitch:
@@ -67,8 +69,10 @@ export const site = {
         },
       ],
       noteIntro: "Votre commune de l'Oise n'apparaît pas dans la liste ?",
+      // Search Console : « chef a domicile oise » (position 9) et 468 impressions pour 11 clics sur cette page.
+      seoTitle: "Chef et cuisinier à domicile dans l'Oise | Le Cuistologue",
       metaDesc:
-        "Cuisinier à domicile dans l'Oise, à Beauvais, Chaumont-en-Vexin, Méru : Le Cuistologue prépare vos repas de la semaine chez vous, en une seule session.",
+        "Chef à domicile dans l'Oise (Beauvais, Méru, Chaumont-en-Vexin) : vos repas de la semaine cuisinés chez vous, dès {prixMin} la session après crédit d'impôt.",
     },
     {
       name: "Val-d'Oise",

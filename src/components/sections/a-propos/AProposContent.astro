@@ -48,7 +48,7 @@ const bulles = contenu.petales.map((p) => ({ ...p, bg: fonds[p.slug] }));
 
       <div class="ap-stage__track" id="ap-stage-track">
         {bulles.map((b) => (
-          <div class={`ap-bubble ap-bubble--${b.slug}`}>
+          <div class={`ap-bubble ap-bubble--${b.slug} bord-irregulier`}>
             <img class="ap-bubble__bg" src={b.bg.src} alt="" aria-hidden="true" />
             <div class="ap-bubble__txt">
               <h3 class="ap-bubble__title">{b.titre}</h3>

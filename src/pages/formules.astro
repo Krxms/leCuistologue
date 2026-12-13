@@ -5,10 +5,16 @@ import FormulesIntro from "../components/sections/formules/FormulesIntro.astro";
 import PricingSection from "../components/sections/formules/PricingSection.astro";
 import PetitsPlus from "../components/sections/formules/PetitsPlus.astro";
 import UneQuestion from "../components/sections/formules/UneQuestion.astro";
+import CombienCoute from "../components/sections/formules/CombienCoute.astro";
 import { getFormules } from "../lib/contenu";
 import { site } from "../lib/site-data";
 
 const formules = await getFormules();
+
+// Fourchette de prix de la meta description, calculée sur les formules (WordPress) : jamais en décalage avec les cartes.
+const prix = formules.flatMap((f) => [f.ponctuelle.prixPlein, f.routine.prixPlein]).map((p) => parseInt(p.replace(/[^\d]/g, ""), 10));
+const prixMin = prix.length ? Math.min(...prix) : 149;
+const prixMax = prix.length ? Math.max(...prix) : 199;
 
 // Un schema Service par formule, rattaché à l'entité LocalBusiness.
 const servicesJsonLd = formules.map((f) => ({
@@ -30,12 +36,13 @@ const servicesJsonLd = formules.map((f) => ({
 <BaseLayout
   title="Nos formules"
   seoTitle="Formules et tarifs du cuisinier à domicile | Le Cuistologue"
-  description="Trois formules de préparation de repas à domicile, de 149 à 259 € (la moitié après crédit d'impôt). Options courses, popotes à emporter et réserve gourmande."
+  description={`Combien coûte un cuisinier à domicile ? De ${prixMin} à ${prixMax} € la session, soit moitié prix avec l'avance immédiate du crédit d'impôt. Trois formules, options en plus.`}
   jsonLd={servicesJsonLd}
 >
   <FormulesHeader />
   <FormulesIntro />
   <PricingSection />
+  <CombienCoute />
   <PetitsPlus />
   <UneQuestion />
 </BaseLayout>

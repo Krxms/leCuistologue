@@ -37,4 +37,32 @@ const optionsPetitsPlus = await getOptions();
       </div>
     ))}
   </div>
+
+  <div class="petits-plus__dots" id="petits-plus-dots" aria-hidden="true">
+    {optionsPetitsPlus.map((_, i) => <button type="button" class="petits-plus__dot" tabindex="-1" data-index={i}></button>)}
+  </div>
 </section>
+
+<script>
+  // Mobile : puces du carrousel d'options (le défilement lui-même est en CSS).
+  const piste = document.querySelector<HTMLElement>(".petits-plus__grid");
+  const cartes = piste ? Array.from(piste.querySelectorAll<HTMLElement>(".petits-plus-card")) : [];
+  const puces = Array.from(document.querySelectorAll<HTMLButtonElement>("#petits-plus-dots .petits-plus__dot"));
+
+  if (piste && cartes.length) {
+    const activer = (i: number) => puces.forEach((p, j) => p.classList.toggle("is-active", j === i));
+    activer(0);
+    const obs = new IntersectionObserver(
+      (entrees) => entrees.forEach((e) => e.isIntersecting && activer(cartes.indexOf(e.target as HTMLElement))),
+      { root: piste, threshold: 0.6 },
+    );
+    cartes.forEach((c) => obs.observe(c));
+    puces.forEach((p, i) =>
+      p.addEventListener("click", () => {
+        const cr = cartes[i].getBoundingClientRect();
+        const pr = piste.getBoundingClientRect();
+        piste.scrollBy({ left: cr.left + cr.width / 2 - (pr.left + pr.width / 2), behavior: "smooth" });
+      }),
+    );
+  }
+</script>
