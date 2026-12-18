@@ -30,6 +30,8 @@ export interface AntiSpam {
   pret(): boolean;
   /** Jeton à joindre à l'envoi. Attend la fin de la vérification ; null si elle n'aboutit pas. */
   obtenirJeton(): Promise<string | null>;
+  /** Prévient quand Cloudflare demande au visiteur de cocher une case (tout de suite si c'est déjà le cas). */
+  siCaseACocher(rappel: () => void): void;
   /** Un jeton ne sert qu'une fois : en redemande un pour un éventuel nouvel essai. */
   reinitialiser(): void;
 }
@@ -41,6 +43,7 @@ export function preparerAntiSpam(form: HTMLFormElement): AntiSpam {
   let interactionDemandee = false;
   let attentes: Array<(jeton: string | null) => void> = [];
   let rendu: Promise<void> | null = null;
+  let rappelsCase: Array<() => void> = [];
 
   const repondre = (valeur: string | null) => {
     const enAttente = attentes;
@@ -72,6 +75,9 @@ export function preparerAntiSpam(form: HTMLFormElement): AntiSpam {
           // Cloudflare demande parfois de cocher une case : la case s'affiche, on attend alors sans limite de temps.
           "before-interactive-callback": () => {
             interactionDemandee = true;
+            const rappels = rappelsCase;
+            rappelsCase = [];
+            rappels.forEach((rappel) => rappel());
           },
         });
       })
@@ -115,9 +121,14 @@ export function preparerAntiSpam(form: HTMLFormElement): AntiSpam {
         });
       });
     },
+    siCaseACocher(rappel) {
+      if (interactionDemandee) rappel();
+      else rappelsCase.push(rappel);
+    },
     reinitialiser() {
       jeton = "";
       interactionDemandee = false;
+      rappelsCase = [];
       if (widget !== undefined) (window as any).turnstile?.reset(widget);
     },
   };

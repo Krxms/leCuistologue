@@ -80,6 +80,11 @@ export function brancherEnvoi({ form, nom, selecteurChamp, statusEl, succesEl, d
       occuper("Vérification en cours…");
       dire("Vérification anti-spam en cours, votre demande part juste après.", "attente");
       compter(`${nom}.attente_antispam`);
+      // Cloudflare demande parfois de cocher une case : on le dit, sinon le visiteur attend sans savoir quoi faire.
+      antiSpam.siCaseACocher(() => {
+        if (!envoiEnCours || antiSpam.pret()) return;
+        dire("Cochez la case « Vérifiez que vous êtes humain » au-dessus du bouton : votre demande part juste après.", "attente");
+      });
     }
     const jeton = await antiSpam.obtenirJeton();
     if (!jeton) {
