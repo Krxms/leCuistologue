@@ -21,10 +21,12 @@ const resumeAvis = await fetchGoogleReviews();
 
 // « {prixMin} » de la meta description : plus petit prix par session après crédit d'impôt, lu sur les formules.
 const formules = await getFormules();
-const prixReduits = formules.flatMap((f) => [f.ponctuelle.prixReduit, f.routine.prixReduit]);
-const prixMin = prixReduits.sort(
-  (a, b) => parseFloat(a.replace(/[^\d,]/g, "").replace(",", ".")) - parseFloat(b.replace(/[^\d,]/g, "").replace(",", ".")),
-)[0];
+// Le même prix est affiché en haut de la page, avec son prix avant crédit d'impôt (voir ZoneDepartement).
+const enNombre = (prix: string) => parseFloat(prix.replace(/[^\d,]/g, "").replace(",", "."));
+const offreLaMoinsChere = formules
+  .flatMap((f) => [f.ponctuelle, f.routine])
+  .sort((a, b) => enNombre(a.prixReduit) - enNombre(b.prixReduit))[0];
+const prixMin = offreLaMoinsChere?.prixReduit;
 const description = prixMin ? area.metaDesc.replace("{prixMin}", prixMin) : area.metaDesc.replace(/,? dès \{prixMin\}[^.]*/, "");
 const seoTitle = "seoTitle" in area && area.seoTitle ? area.seoTitle : `Cuisinier à domicile dans ${area.prep} (${area.code}) | Le Cuistologue`;
 
@@ -55,6 +57,6 @@ const breadcrumbJsonLd = {
   description={description}
   jsonLd={[serviceJsonLd, breadcrumbJsonLd]}
 >
-  <ZoneDepartement area={area} />
+  <ZoneDepartement area={area} prixDes={offreLaMoinsChere?.prixReduit} prixPlein={offreLaMoinsChere?.prixPlein} />
   <Temoignages resume={resumeAvis} />
 </BaseLayout>

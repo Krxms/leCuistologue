@@ -166,6 +166,83 @@
   background-color: #1a2b35;
 }
 
+/* Bouton secondaire : même gabarit, en contour. */
+.zone__cta--secondaire {
+  border: 2px solid var(--color-ink-soft);
+  background-color: transparent;
+  color: var(--color-ink-soft);
+}
+
+.zone__cta--secondaire:hover {
+  background-color: var(--color-ink-soft);
+  color: #fdfbfa;
+}
+
+.zone__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.zone__actions .zone__cta {
+  margin-top: 0;
+}
+
+/* Haut de page (départements) : prix « dès » et actions, sous le titre. */
+.zone__entree {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem 1.4rem;
+  border: 1px solid var(--color-peach);
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.zone__prix {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.zone__prix strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--color-gold);
+  white-space: nowrap;
+}
+
+.zone__prix-plein {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--color-ink-soft);
+}
+
+.zone__entree .zone__actions {
+  margin-top: 1.1rem;
+}
+
+.zone__appel {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--color-ink-soft);
+}
+
+.zone__appel a {
+  color: var(--color-ink-soft);
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.zone__appel a:hover {
+  color: var(--color-gold);
+}
+
 @media (max-width: 767px) {
   .zone {
     padding: 5rem 1.5rem 4rem;
@@ -177,6 +254,25 @@
 
   .zone__cta {
     width: 100%;
+  }
+
+  .zone__entree {
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+
+  /* Deux boutons côte à côte : le prix, la réservation et le téléphone tiennent dans le premier écran. */
+  .zone__entree .zone__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .zone__entree .zone__cta {
+    height: 48px;
+    padding-inline: 0.5rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    text-align: center;
   }
 }
 

@@ -2,7 +2,7 @@
 title: "Crédit d'impôt et cuisinier à domicile : comment ça marche"
 seoTitle: "Crédit d'impôt cuisinier à domicile | Le Cuistologue"
 description: "Le Cuistologue est déclaré organisme de services à la personne : 50 % de crédit d'impôt sur vos interventions de cuisine à domicile, avec l'avance immédiate de l'URSSAF."
-seoDescription: "Déclaré organisme de services à la personne, Le Cuistologue vous fait bénéficier de 50 % de crédit d'impôt, avec l'avance immédiate de l'URSSAF."
+seoDescription: "Un cuisinier à domicile donne-t-il droit au crédit d'impôt ? Oui : 50 % de la facture, déduits tout de suite grâce à l'avance immédiate de l'URSSAF."
 date: 2026-09-04
 draft: false
 ---
@@ -39,5 +39,5 @@ fait sur le montant réduit.
 3. La demande de paiement est déposée sur votre espace URSSAF.
 4. Vous validez, et ne payez que la moitié.
 
-Le détail des formules est sur la page [Nos formules](/formules), et le
-mécanisme complet est expliqué sur la page [Avance immédiate](/avanceimmediate).
+Le détail des formules est sur la page [Nos formules](/formules/), et le
+mécanisme complet est expliqué sur la page [Avance immédiate](/avanceimmediate/).

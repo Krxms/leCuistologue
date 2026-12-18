@@ -249,6 +249,13 @@ const sections = [
     ],
   },
   {
+    titre: "Compteurs anonymes du site",
+    paragraphes: [
+      "Indépendamment de Google Analytics, le site tient un simple décompte quotidien de quelques actions : affichage d'un formulaire, début de saisie, envoi d'une demande, clic sur le numéro de téléphone, sur l'adresse e-mail ou sur un bouton de réservation.",
+      "Ces compteurs ne déposent aucun cookie et n'enregistrent aucune donnée personnelle : ni adresse IP, ni identifiant, ni contenu saisi. Seul un nombre par jour et par type d'action est conservé, pendant 13 mois au plus. Il ne permet d'identifier ni de suivre personne et sert uniquement à connaître, de façon globale, l'usage des formulaires et des boutons de contact.",
+    ],
+  },
+  {
     titre: "",
     paragraphes: [
       "Le refus doit permettre de continuer à utiliser le site.",
@@ -307,6 +314,7 @@ const sections = [
 ---
 
 <BaseLayout
+  barreMobile={false}
   title="Politique de confidentialité"
   description="Politique de confidentialité : données personnelles collectées via le site et les formulaires du Cuistologue, et vos droits."
 >

@@ -8,6 +8,7 @@ import UneQuestion from "../components/sections/formules/UneQuestion.astro";
 import CombienCoute from "../components/sections/formules/CombienCoute.astro";
 import { getFormules } from "../lib/contenu";
 import { site } from "../lib/site-data";
+import "../styles/sections/formules/formules-ordre.css";
 
 const formules = await getFormules();
 
@@ -40,8 +41,14 @@ const servicesJsonLd = formules.map((f) => ({
   jsonLd={servicesJsonLd}
 >
   <FormulesHeader />
-  <FormulesIntro />
-  <PricingSection />
+  {/* Téléphone : les formules et leurs prix passent avant « Ce qui est toujours inclus » (ordre visuel seulement,
+      voir formules-ordre.css) : le premier prix arrive ainsi dès le premier écran. */}
+  <div class="formules-ordre">
+    <FormulesIntro />
+    <div class="formules-ordre__prix">
+      <PricingSection />
+    </div>
+  </div>
   <CombienCoute />
   <PetitsPlus />
   <UneQuestion />

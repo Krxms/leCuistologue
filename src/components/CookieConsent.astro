@@ -104,36 +104,10 @@
     (window as any).gtag = gtag;
     gtag("js", new Date());
     gtag("config", GA_MEASUREMENT_ID);
-    suivreContacts();
   }
 
-  /* Événements de contact (conversions GA4 à déclarer dans l'interface : Admin › Événements clés).
-     N'envoie que des libellés de type de lien, jamais de numéro ni d'adresse. */
-  function suivreContacts() {
-    document.addEventListener("click", (event) => {
-      const lien = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!lien) return;
-      const href = lien.getAttribute("href") ?? "";
-      let type: string | null = null;
-      if (href.startsWith("tel:")) type = "telephone";
-      else if (href.startsWith("mailto:")) type = "email";
-      else if (href.startsWith("/reserver")) type = "reservation";
-      else if (href.startsWith("/contact") || lien.classList.contains("zone__cta")) type = "devis";
-      if (!type) return;
-      // Emplacement du clic (barre mobile, en-tête, section…) : mesure quel appel à l'action convertit.
-      const zone = lien.closest(".sticky-cta, header, footer, section");
-      const emplacement = !zone
-        ? "autre"
-        : zone.matches(".sticky-cta")
-          ? "barre_mobile"
-          : zone.matches("header")
-            ? "entete"
-            : zone.matches("footer")
-              ? "pied_de_page"
-              : (zone.className.split(" ")[0] || zone.id || "section");
-      (window as any).gtag?.("event", "contact_click", { type_contact: type, emplacement });
-    });
-  }
+  /* Les événements (clics de contact, étapes des formulaires, lecture) sont envoyés par scripts/mesure-globale.ts et
+     scripts/envoi-formulaire.ts, qui ne font rien tant que gtag n'existe pas, donc tant que ce consentement n'est pas donné. */
 
   /* Retrait du consentement : supprime les cookies GA4 (_ga, _ga_<id>, _gid) sur le domaine et son parent. */
   function supprimerCookiesGA() {

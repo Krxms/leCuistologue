@@ -200,3 +200,49 @@
     flex: 1;
   }
 }
+
+/* Téléphone : bandeau resserré (moins d'un tiers de l'écran) et les trois choix sur une seule ligne,
+   refuser restant aussi accessible qu'accepter. Les boutons gardent leurs 44px de haut. */
+@media (max-width: 767px) {
+  .cookie-banner {
+    padding: 1rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .cookie-banner__content {
+    gap: 0.7rem;
+  }
+
+  .cookie-banner__title {
+    font-size: 1rem;
+  }
+
+  .cookie-banner__text {
+    flex-basis: 100%;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .cookie-banner__actions {
+    gap: 0.5rem;
+  }
+
+  .cookie-btn {
+    padding-inline: 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+/* Petits téléphones (320 à 360px de large) : les trois choix tiennent encore sur une ligne. */
+@media (max-width: 360px) {
+  .cookie-banner {
+    padding-inline: 0.75rem;
+  }
+
+  .cookie-banner__actions {
+    gap: 0.3rem;
+  }
+
+  .cookie-btn {
+    padding-inline: 0.25rem;
+    font-size: 0.78rem;
+  }
+}

@@ -4,8 +4,12 @@ import { site } from "../../../lib/site-data";
 
 interface Props {
   area: (typeof site.areas)[number];
+  /** Plus petit prix d'une session après crédit d'impôt, et son prix avant crédit d'impôt (formules WordPress). */
+  prixDes?: string;
+  prixPlein?: string;
 }
-const { area } = Astro.props;
+const { area, prixDes, prixPlein } = Astro.props;
+const titre = "h1" in area && area.h1 ? area.h1 : `Cuisinier à domicile dans ${area.prep} (${area.code})`;
 const autres = site.areas.filter((a) => a.slug !== area.slug);
 ---
 
@@ -19,7 +23,24 @@ const autres = site.areas.filter((a) => a.slug !== area.slug);
       <span aria-current="page">{area.name}</span>
     </nav>
 
-    <h1 class="zone__title">Cuisinier à domicile dans {area.prep} ({area.code})</h1>
+    <h1 class="zone__title">{titre}</h1>
+
+    {/* Prix et actions dès le premier écran : le prix n'apparaissait que dans la description Google, pas dans la page. */}
+    <div class="zone__entree" data-masque-barre>
+      {prixDes && (
+        <p class="zone__prix">
+          Dès <strong>{prixDes}</strong> la session, après crédit d'impôt
+          {prixPlein && <span class="zone__prix-plein">{prixPlein} avant crédit d'impôt</span>}
+        </p>
+      )}
+      <div class="zone__actions">
+        <a href="/reserver/" class="zone__cta">Réserver une session</a>
+        <a href="/formules/" class="zone__cta zone__cta--secondaire">Voir les formules</a>
+      </div>
+      <p class="zone__appel">
+        Une question ? Appelez le <a href={site.phone.href}>{site.phone.display}</a>
+      </p>
+    </div>
 
     <p class="zone__text">{area.intro}</p>
 
@@ -29,6 +50,8 @@ const autres = site.areas.filter((a) => a.slug !== area.slug);
       {area.pitch}<br /><br />
       Le détail des <a href="/formules/">formules et tarifs</a> est sur la page dédiée, et chaque
       prestation éligible ouvre droit au <a href="/avanceimmediate/">crédit d'impôt services à la personne</a>.
+      Le calcul est expliqué pas à pas dans l'article{" "}
+      <a href="/journal/credit-impot-cuisinier-a-domicile/">Crédit d'impôt et cuisinier à domicile : comment ça marche</a>.
     </p>
 
     <h2 class="zone__subtitle">Communes desservies dans {area.prep}</h2>
@@ -44,7 +67,10 @@ const autres = site.areas.filter((a) => a.slug !== area.slug);
       <a href={site.phone.href}>{site.phone.display}</a>.
     </p>
 
-    <a href="/contact/" class="zone__cta">Demander un devis</a>
+    <div class="zone__actions" data-masque-barre>
+      <a href="/reserver/" class="zone__cta">Réserver une session</a>
+      <a href="/contact/" class="zone__cta zone__cta--secondaire">Demander un devis</a>
+    </div>
 
     <h2 class="zone__subtitle">Questions fréquentes dans {area.prep}</h2>
     <div class="zone__faq">

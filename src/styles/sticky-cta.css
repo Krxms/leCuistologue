@@ -1,4 +1,4 @@
-/* Barre d'action collante (mobile) : glisse depuis le bas, ne masque jamais le bandeau cookies ni l'appel à l'action final. */
+/* Barre d'action collante (mobile, toutes les pages de contenu) : glisse depuis le bas, ne masque jamais le bandeau cookies ni l'appel à l'action final. */
 .sticky-cta {
   display: none;
 }

@@ -47,11 +47,19 @@
   color: var(--color-error);
 }
 
-.contact-form__field.champ--erreur::after {
-  content: "Merci de compléter ce champ correctement.";
+/* Message d'erreur du champ, écrit sous le champ par scripts/form-validation.ts. */
+.contact-form .champ__message {
+  margin: 0;
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
   color: var(--color-error);
+}
+
+/* À l'envoi, le premier champ en erreur remonte sous la barre de navigation fixe (88 px), libellé visible. */
+.contact-form__field,
+.contact-succes {
+  scroll-margin-top: 104px;
 }
 
 .contact-form__field input,
@@ -102,12 +110,88 @@
   background-color: #1a2b35;
 }
 
+.contact-form__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .contact-form__status {
   margin: 0;
   font-family: var(--font-body);
   font-size: 0.9rem;
+  line-height: 1.45;
   color: var(--color-ink-soft);
   text-align: center;
+}
+
+.contact-form__status:empty {
+  display: none;
+}
+
+.contact-form__status[data-etat^="erreur"] {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* Confirmation après envoi : même cadre que le formulaire, qu'elle remplace. */
+.contact-form[hidden],
+.contact-succes[hidden] {
+  display: none;
+}
+
+.contact-succes {
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.contact-succes:focus {
+  outline: none;
+}
+
+.contact-succes__icone {
+  width: 44px;
+  height: 44px;
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contact-succes__titre {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--color-ink);
+}
+
+.contact-succes__texte {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+.contact-succes__texte a,
+.contact-succes__retour {
+  color: var(--color-ink-soft);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-underline-offset: 0.2em;
+}
+
+/* Le numéro de téléphone ne se coupe jamais en deux lignes. */
+.contact-succes__texte a {
+  white-space: nowrap;
+}
+
+.contact-succes__retour {
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
 }
 
 @media (max-width: 767px) {

@@ -20,6 +20,27 @@
   color: var(--color-ink-soft);
 }
 
+/* Deux liens utiles avant d'écrire : la réponse à « combien » et « venez-vous chez moi » y figure déjà. */
+.contact-header__liens {
+  margin-top: 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--color-ink-soft);
+}
+
+.contact-header__liens a {
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
+}
+
+.contact-header__liens a:hover,
+.contact-header__liens a:focus-visible {
+  color: var(--color-gold);
+}
+
 @media (min-width: 768px) and (max-width: 834px) {
   .contact-header {
     padding-top: clamp(3rem, calc(-19.8955rem + 2.9851vw), 5rem);

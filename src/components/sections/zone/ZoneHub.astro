@@ -11,7 +11,7 @@ import { site } from "../../../lib/site-data";
       <span aria-current="page">Zone d'intervention</span>
     </nav>
 
-    <h1 class="zone__title">Zone d'intervention du Cuistologue</h1>
+    <h1 class="zone__title">Cuisinier à domicile en Oise, Val-d'Oise, Yvelines et Eure</h1>
 
     <p class="zone__text">
       Le Cuistologue est un cuisinier à domicile installé dans l'Oise, au cœur du Vexin.
@@ -47,6 +47,9 @@ import { site } from "../../../lib/site-data";
       <a href={site.phone.href}>{site.phone.display}</a>.
     </p>
 
-    <a href="/contact/" class="zone__cta">Demander un devis</a>
+    <div class="zone__actions" data-masque-barre>
+      <a href="/reserver/" class="zone__cta">Réserver une session</a>
+      <a href="/contact/" class="zone__cta zone__cta--secondaire">Demander un devis</a>
+    </div>
   </div>
 </section>

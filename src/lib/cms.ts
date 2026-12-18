@@ -89,6 +89,20 @@ function lienSur(href: string, autoriserRelatif: boolean): string | null {
   return null;
 }
 
+/**
+ * Lien interne → adresse définitive, avec la barre finale (« /formules » devient « /formules/ »).
+ * Sans elle, chaque clic passe par une redirection ; les contenus saisis dans WordPress l'oublient souvent.
+ * Les fichiers (« /plaquette.pdf »), les ancres et les paramètres sont conservés tels quels.
+ */
+export function lienInterne(href: string): string {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  const m = href.match(/^([^?#]*)(.*)$/);
+  const chemin = m?.[1] ?? href;
+  const suite = m?.[2] ?? "";
+  if (chemin.endsWith("/") || /\.[a-z0-9]+$/i.test(chemin)) return href;
+  return `${chemin}/${suite}`;
+}
+
 function attribut(attributs: string, nom: string): string | null {
   const m = attributs.match(new RegExp(`(?:^|\\s)${nom}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
   return m ? (m[1] ?? m[2] ?? "") : null;
@@ -110,7 +124,7 @@ export function assainir(html: string): string {
         const href = lienSur(attribut(attributs, "href") ?? "", true);
         if (!href) return "<a>";
         const externe = /^https?:\/\//i.test(href);
-        return `<a href="${echapper(href)}"${externe ? ' target="_blank" rel="noopener noreferrer"' : ""}>`;
+        return `<a href="${echapper(lienInterne(href))}"${externe ? ' target="_blank" rel="noopener noreferrer"' : ""}>`;
       }
       if (tag === "img") {
         const src = lienSur(attribut(attributs, "src") ?? "", false);

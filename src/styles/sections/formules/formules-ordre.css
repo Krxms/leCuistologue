@@ -1,0 +1,21 @@
+/* Ordre des deux premiers blocs de /formules/ (voir pages/formules.astro).
+   Desktop et tablette : inchangé, « Ce qui est toujours inclus » puis les formules.
+   Téléphone : les formules d'abord, pour que le premier prix soit visible sans défiler. */
+@media (max-width: 767px) {
+  .formules-ordre {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .formules-ordre__prix {
+    order: -1;
+    /* Position de l'interrupteur sous l'en-tête : remplace le chevauchement que portait .formules-intro (-8rem). */
+    margin-top: var(--formules-prix-remontee, -3rem);
+    position: relative;
+  }
+
+  .formules-ordre .formules-intro {
+    margin-top: 0;
+    padding-top: 0;
+  }
+}

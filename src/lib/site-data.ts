@@ -42,6 +42,7 @@ export const site = {
    * metaDesc : 140 à 160 caractères. « {prixMin} » y est remplacé au build par le plus petit prix après crédit
    * d'impôt des formules (WordPress), pour rester juste si les tarifs changent.
    * seoTitle (facultatif) : balise <title> propre à la zone, 60 caractères au plus suffixe compris.
+   * h1 (facultatif) : titre affiché en haut de la page, quand il doit différer de « Cuisinier à domicile dans … ».
    */
   areas: [
     {
@@ -71,6 +72,8 @@ export const site = {
       noteIntro: "Votre commune de l'Oise n'apparaît pas dans la liste ?",
       // Search Console : « chef a domicile oise » (position 9) et 468 impressions pour 11 clics sur cette page.
       seoTitle: "Chef et cuisinier à domicile dans l'Oise | Le Cuistologue",
+      // Même formule que la balise <title> : la recherche visée est « chef à domicile Oise ».
+      h1: "Chef et cuisinier à domicile dans l'Oise (60)",
       metaDesc:
         "Chef à domicile dans l'Oise (Beauvais, Méru, Chaumont-en-Vexin) : vos repas de la semaine cuisinés chez vous, dès {prixMin} la session après crédit d'impôt.",
     },

@@ -116,6 +116,70 @@ async function verifierContenuWordPress(env: Env): Promise<void> {
   console.log("[wp-cron] contenu WordPress modifié : build déclenché.");
 }
 
+/* ── Compteurs anonymes : combien de demandes et d'étapes de formulaire, jour par jour ──
+   Aucun cookie, aucune adresse IP, aucun identifiant : seulement « nom du compteur → nombre » rangé par date dans le
+   KV AVIS_ETAT (clé « compteurs:AAAA-MM-JJ »). Sert à connaître le vrai nombre de demandes, y compris pour les
+   visiteurs qui refusent Google Analytics. Lecture : tableau de bord Cloudflare › Workers KV, ou
+   `npx wrangler kv key get --binding AVIS_ETAT "compteurs:2026-12-18"`. */
+
+/** Compteurs acceptés depuis le navigateur (/api/compte). Tout autre nom est ignoré. */
+const COMPTEURS_NAVIGATEUR = new Set([
+  "reservation.vue",
+  "reservation.debut",
+  "reservation.tentative",
+  "reservation.erreur_champs",
+  "reservation.attente_antispam",
+  "contact.vue",
+  "contact.debut",
+  "contact.tentative",
+  "contact.erreur_champs",
+  "contact.attente_antispam",
+  "clic.telephone",
+  "clic.email",
+  "clic.reserver",
+  "clic.devis",
+]);
+
+/** Plafond quotidien d'écritures venant du navigateur : protège le quota KV (partagé avec les crons) contre un abus. */
+const PLAFOND_COMPTEURS_JOUR = 400;
+
+/** Date du jour à Paris (AAAA-MM-JJ) : les compteurs suivent la journée française, pas l'heure UTC. */
+function jourParis(): string {
+  return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
+}
+
+/** Ajoute 1 à un compteur du jour. Ne lève jamais d'erreur : un compteur en panne ne doit bloquer ni un envoi ni une page. */
+async function incrementerCompteur(env: Env, nom: string, plafonne = false): Promise<void> {
+  try {
+    const cle = `compteurs:${jourParis()}`;
+    const actuel = ((await env.AVIS_ETAT.get(cle, "json")) as Record<string, number> | null) ?? {};
+    if (plafonne) {
+      const dejaEcrits = actuel["_navigateur"] ?? 0;
+      if (dejaEcrits >= PLAFOND_COMPTEURS_JOUR) return;
+      actuel["_navigateur"] = dejaEcrits + 1;
+    }
+    actuel[nom] = (actuel[nom] ?? 0) + 1;
+    // Conservés 395 jours (13 mois) : de quoi comparer une année sur l'autre, puis effacés automatiquement.
+    await env.AVIS_ETAT.put(cle, JSON.stringify(actuel), { expirationTtl: 395 * 24 * 3600 });
+  } catch (err) {
+    console.error("[compteurs]", err);
+  }
+}
+
+/** /api/compte : une étape de formulaire ou un clic de contact, sans aucune donnée sur le visiteur. */
+async function handleCompte(request: Request, env: Env): Promise<Response> {
+  if (!origineAutorisee(request)) return new Response(null, { status: 403 });
+  let nom = "";
+  try {
+    nom = texteBorne(((await request.json()) as { e?: unknown })?.e, 40);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  if (!COMPTEURS_NAVIGATEUR.has(nom)) return new Response(null, { status: 400 });
+  await incrementerCompteur(env, nom, true);
+  return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+}
+
 const EMAIL_CUISTOLOGUE = "contact@lecuistologue.fr";
 const EMAIL_EXPEDITEUR = "Le Cuistologue <contact@lecuistologue.fr>";
 const ORIGINES_AUTORISEES = ["https://lecuistologue.fr", "https://www.lecuistologue.fr"];
@@ -179,6 +243,15 @@ async function turnstileValide(env: Env, jeton: string, ip: string | null): Prom
   const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: corps });
   const resultat = (await res.json()) as { success?: boolean };
   return resultat.success === true;
+}
+
+/** Champs facultatifs de la réservation laissés vides : le rappel sous 24 h les fixe avec le client. */
+const NON_PRECISE = "Non précisé (à voir au téléphone)";
+
+/** « 2026-12-24 » → « 24/12/2026 » ; toute autre valeur est rendue telle quelle. */
+function dateLisible(valeur: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valeur);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : valeur;
 }
 
 const FORMAT_EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
@@ -251,6 +324,7 @@ async function handleSend(request: Request, env: Env): Promise<Response> {
 
   const jeton = texteBorne(data.turnstileToken, 2048);
   if (!(await turnstileValide(env, jeton, request.headers.get("CF-Connecting-IP")))) {
+    await incrementerCompteur(env, "envoi.refus_antispam");
     return reponseJson({ ok: false, erreur: "Vérification anti-spam échouée." }, 403);
   }
 
@@ -301,8 +375,8 @@ async function handleSend(request: Request, env: Env): Promise<Response> {
     detailsHtml += `
       <hr />
       <p><strong>Formule :</strong> ${echapper(formuleTitre || formule)}</p>
-      <p><strong>Nombre de personnes :</strong> ${echapper(texteBorne(String(data.personnes ?? ""), 10))}</p>
-      <p><strong>Date souhaitée :</strong> ${echapper(texteBorne(data.dateSouhaitee, 20))}</p>
+      <p><strong>Nombre de personnes :</strong> ${echapper(texteBorne(String(data.personnes ?? ""), 10) || NON_PRECISE)}</p>
+      <p><strong>Date souhaitée :</strong> ${echapper(dateLisible(texteBorne(data.dateSouhaitee, 20)) || NON_PRECISE)}</p>
       <p><strong>Commune / zone :</strong> ${echapper(texteBorne(data.commune, 100))}</p>
       <p><strong>Options souhaitées :</strong> ${echapper(optionsTexte)}</p>
       <p><strong>Allergies :</strong> ${data.allergies === "oui" ? "Oui — " + echapper(texteBorne(data.allergiesDetails, 500, true)) : "Non"}</p>
@@ -332,6 +406,9 @@ async function handleSend(request: Request, env: Env): Promise<Response> {
     html: habillerEmail("Votre demande a bien été reçue", confirmationHtml),
   });
 
+  // Vrai nombre de demandes envoyées (les deux e-mails sont partis), indépendant du consentement Google Analytics.
+  await incrementerCompteur(env, estReservation ? "reservation.envoi" : "contact.envoi");
+
   return reponseJson({ ok: true }, 200);
 }
 
@@ -347,6 +424,10 @@ export default {
         console.error("[api/send]", err);
         return reponseJson({ ok: false, erreur: "Envoi impossible pour le moment." }, 500);
       }
+    }
+
+    if (url.pathname === "/api/compte" && request.method === "POST") {
+      return handleCompte(request, env);
     }
 
     return env.ASSETS.fetch(request);

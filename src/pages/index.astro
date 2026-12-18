@@ -8,7 +8,6 @@ import OffreSection from "../components/sections/accueil/offresection.astro";
 import Temoignages from "../components/sections/accueil/temoignages.astro";
 import FaqAccueil from "../components/sections/accueil/faqaccueil.astro";
 import ZoneIntervention from "../components/sections/accueil/zoneintervention.astro";
-import StickyCta from "../components/sections/accueil/StickyCta.astro";
 import { fetchGoogleReviews } from "../lib/googleReviews";
 import { site } from "../lib/site-data";
 
@@ -29,7 +28,7 @@ const webSiteJsonLd = {
 
 <BaseLayout
   title="Accueil"
-  seoTitle="Cuisinier à domicile dans l'Oise et le Vexin | Le Cuistologue"
+  seoTitle="Cuisinier à domicile Oise, Val-d'Oise, Yvelines, Eure | Le Cuistologue"
   description="Cuisinier à domicile dans l'Oise, le Val-d'Oise, les Yvelines et l'Eure : vos repas de la semaine préparés chez vous, en une session. 50 % de crédit d'impôt."
   jsonLd={webSiteJsonLd}
 >
@@ -41,5 +40,4 @@ const webSiteJsonLd = {
   <Temoignages resume={resumeAvis} />
   <FaqAccueil />
   <ZoneIntervention />
-  <StickyCta />
 </BaseLayout>

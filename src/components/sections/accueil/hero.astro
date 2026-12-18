@@ -61,13 +61,14 @@ const titreFin = hero.titreFin.split("|").map((ligne) => ligne.trim());
       </p>
     )}
 
-    {/* Le métier et la zone ouvrent le H1 (référencement : « cuisinier à domicile » + départements), en petit au-dessus du titre visuel. */}
-    <h1 class="hero__title">
-      <span class="hero__kicker">{hero.zone}</span>
+    {/* H1 = le métier et la zone seulement (référencement : « cuisinier à domicile » + départements), en petit au-dessus
+        du slogan. Le slogan garde son rendu de grand titre mais n'est plus dans le H1, qui était trop long. */}
+    <div class="hero__title">
+      <h1 class="hero__kicker">{hero.zone}</h1>
       <span>{hero.titreDebut} <span class="hero__title_colorspan">{hero.titreAccent}</span></span>{" "}
       <span>{titreFin.map((ligne, i) => (<>{i > 0 && <br />}{i > 0 && " "}{ligne}</>))}</span>
       {/* Le <br> n'agit qu'en mobile (masqué dès 768px, voir hero.css). */}
-    </h1>
+    </div>
 
     <p class="hero__description">{hero.description}</p>
 

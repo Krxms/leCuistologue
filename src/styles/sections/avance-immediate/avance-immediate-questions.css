@@ -151,3 +151,34 @@
     font-size: 1rem;
   }
 }
+/* Lien vers l'article du journal, sous les deux cartes. */
+.avance-questions__plus {
+  position: relative;
+  margin: 2.5rem auto 0;
+  max-width: 40rem;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+.avance-questions__plus a {
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
+}
+
+.avance-questions__plus a:hover,
+.avance-questions__plus a:focus-visible {
+  color: var(--color-ink);
+}
+
+@media (max-width: 767px) {
+  .avance-questions__plus {
+    margin-top: 1.25rem;
+    font-size: 0.95rem;
+  }
+}

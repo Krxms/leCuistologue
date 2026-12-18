@@ -32,6 +32,11 @@
   transition: color 0.2s ease;
 }
 
+.faq-accueil__more-sep {
+  margin-inline: 0.5rem;
+  color: var(--color-ink-soft);
+}
+
 .faq-accueil__more a:hover,
 .faq-accueil__more a:focus-visible {
   color: #bc843c;

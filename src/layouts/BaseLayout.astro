@@ -7,6 +7,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CookieConsent from "../components/CookieConsent.astro";
 import IntroLoader from "../components/IntroLoader.astro";
+import StickyCta from "../components/StickyCta.astro";
 import { site } from "../lib/site-data";
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
   noindex?: boolean;
   /** Données structurées JSON-LD propres à la page (objet ou tableau d'objets). */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Barre mobile « Réserver / Appeler ». À couper (false) sur les pages de formulaire et les pages légales. */
+  barreMobile?: boolean;
 }
 
 const {
@@ -31,6 +34,7 @@ const {
   image = site.ogImage,
   noindex = false,
   jsonLd,
+  barreMobile = true,
 } = Astro.props;
 
 const pageTitle = seoTitle ?? `${title} — ${site.name}`;
@@ -160,10 +164,12 @@ const schemas = [
       <slot />
     </main>
     <Footer />
+    {barreMobile && <StickyCta />}
     <CookieConsent />
 
     <script src="../scripts/global.js"></script>
     <script src="../scripts/navbar.js"></script>
     <script src="../scripts/navbar-menu.js"></script>
+    <script src="../scripts/mesure-globale.ts"></script>
   </body>
 </html>

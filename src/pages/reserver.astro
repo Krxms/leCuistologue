@@ -4,6 +4,7 @@ import TurnstileWidget from "../components/TurnstileWidget.astro";
 import "../styles/reserver.css";
 import { routineAbonnement } from "../lib/formules-data";
 import { getFormules, getOptions } from "../lib/contenu";
+import { site } from "../lib/site-data";
 
 // Formules et options : éditables dans WordPress (voir lib/contenu.ts).
 const formules = await getFormules();
@@ -39,25 +40,25 @@ const texteBrut = (html: string) =>
 ---
 
 <BaseLayout
+  barreMobile={false}
   title="Réserver une formule"
   description="Réservez votre intervention de cuisine à domicile : formule, date, options et informations pour que Le Cuistologue vous recontacte sous 24 h ouvrées."
 >
   <section class="reserver">
     <header class="reserver__header">
       <h1 class="reserver__title">Réserver votre formule</h1>
-      <p class="reserver__intro">
+      {/* Mobile : version courte, pour que le formulaire arrive dès le premier écran (le détail est redit sous le bouton d'envoi). */}
+      <p class="reserver__intro reserver__intro--longue">
         Vous recevez un e-mail de confirmation, puis Le Cuistologue vous recontacte personnellement
         sous 24 h ouvrées pour fixer la date et construire le menu avec vous. Aucun paiement en ligne.
       </p>
+      <p class="reserver__intro reserver__intro--courte">
+        Réponse personnelle sous 24 h ouvrées. Aucun paiement en ligne.
+      </p>
     </header>
 
-    {/* Mobile : formule et formulaire côte à côte, en défilement latéral ; ces onglets indiquent où l'on est et y mènent. */}
-    <nav class="reserver__onglets" aria-label="Étapes de la réservation">
-      <button type="button" class="reserver__onglet is-active" data-panneau="0" aria-current="step">1. Formule</button>
-      <button type="button" class="reserver__onglet" data-panneau="1">2. Coordonnées</button>
-    </nav>
-
-    <div class="reserver__grid" id="reserver-piste">
+    {/* Mobile : récapitulatif compact (formule, prix), puis le formulaire juste en dessous. Desktop : deux colonnes. */}
+    <div class="reserver__grid">
 
       <!-- Les récapitulatifs existent tous ; un seul est affiché selon la formule choisie (lue côté navigateur : site statique). -->
       <aside class="reserver__recap-wrap" aria-label="Votre formule">
@@ -65,25 +66,6 @@ const texteBrut = (html: string) =>
           <div class="reserver__recap" data-recap-formule={formule.slug} hidden>
             <p class="reserver__recap-label">Votre formule</p>
             <h2 class="reserver__recap-title">{formule.titre}</h2>
-
-            <ul class="reserver__recap-specs">
-              {formule.plats && (
-                <li>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v6M10 3v7a3 3 0 0 1-3 3M17 21V3c-2.2 1-3.5 3.6-3.5 7v3H17" /></svg>
-                  {formule.plats}
-                </li>
-              )}
-              {formule.personnes && (
-                <li>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.5 5.2" /></svg>
-                  {formule.personnes}
-                </li>
-              )}
-              <li>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2" /></svg>
-                {formule.duree} chez vous
-              </li>
-            </ul>
 
             <div class="reserver__recap-pricing">
               <div class="reserver__recap-price" data-rythme="ponctuel">
@@ -114,9 +96,33 @@ const texteBrut = (html: string) =>
               </div>
             </div>
 
-            {/* Ouvert par défaut (desktop) ; replié en mobile par le script pour raccourcir la carte. */}
+            {/* Ouvert par défaut (desktop) ; replié en mobile par le script : la carte tient alors en un tiers d'écran. */}
             <details class="reserver__recap-plus" open>
-              <summary class="reserver__recap-plus-titre">Ce que comprend chaque session</summary>
+              <summary class="reserver__recap-plus-titre">Voir le détail de la formule</summary>
+            <ul class="reserver__recap-specs">
+              {formule.plats && (
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v6M10 3v7a3 3 0 0 1-3 3M17 21V3c-2.2 1-3.5 3.6-3.5 7v3H17" /></svg>
+                  {formule.plats}
+                </li>
+              )}
+              {formule.personnes && (
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.5 5.2" /></svg>
+                  {formule.personnes}
+                </li>
+              )}
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2" /></svg>
+                {formule.duree} chez vous
+              </li>
+            </ul>
+
+            {/* Mobile : l'engagement de la Routine, affiché dans le bloc prix en desktop, est rappelé ici. */}
+            <p class="reserver__recap-detail reserver__recap-detail--mobile" data-rythme="routine">
+              1 session par semaine pendant {routineAbonnement.semaines} semaines. Engagement de {routineAbonnement.semaines} semaines, puis sans engagement.
+            </p>
+
             <p class="reserver__recap-comprend">Chaque session comprend</p>
             <ul class="reserver__recap-features">
               {formule.fonctionnalites.map((item) => <li>{item}</li>)}
@@ -138,16 +144,18 @@ const texteBrut = (html: string) =>
             )}
             </details>
 
-            <button type="button" class="reserver__recap-suite" data-panneau="1">Remplir mes informations →</button>
-            <a href="/formules/" class="reserver__recap-change">← Choisir une autre formule</a>
+            <a href="/formules/" class="reserver__recap-change">
+              <span class="reserver__recap-change-long">← Choisir une autre formule</span>
+              <span class="reserver__recap-change-court">Changer de formule</span>
+            </a>
           </div>
         ))}
       </aside>
 
       <div class="reserver__form-wrap">
-        <!-- Formulaire sans traitement d'envoi pour l'instant (affichage + validation seulement). -->
+        <!-- Envoi : scripts/envoi-formulaire.ts (validation par champ, anti-spam à la demande, /api/send). -->
         <!-- action/method explicites : sans JavaScript, le formulaire ne doit jamais partir en GET (données personnelles dans l'URL). -->
-        <form class="reserver-form" id="reserver-form" action="/api/send" method="post">
+        <form class="reserver-form" id="reserver-form" action="/api/send" method="post" data-telephone={site.phone.display}>
           <input type="hidden" name="formule" id="input-formule-slug" value={(formules.find((f) => f.misEnAvant) ?? formules[0]).slug} />
 
           <div class="reserver-form__head">
@@ -194,18 +202,18 @@ const texteBrut = (html: string) =>
                   Zone d'intervention habituelle : Yvelines (78), Val-d'Oise (95), Oise (60), Eure (27). Hors de cette zone ? Indiquez votre commune, nous verrons ensemble si une intervention est possible.
                 </span>
               </div>
-              <input type="text" id="commune" name="commune" required placeholder="Ex : Serans (60)" />
+              <input type="text" id="commune" name="commune" required autocomplete="address-level2" placeholder="Ex : Serans (60)" />
             </div>
           </div>
 
           <div class="reserver-form__row">
             <div class="reserver-form__field">
-              <label for="personnes">Nombre de personnes du foyer <span class="requis">*</span></label>
-              <input type="number" id="personnes" name="personnes" min="1" max="20" required />
+              <label for="personnes">Nombre de personnes du foyer (facultatif)</label>
+              <input type="number" id="personnes" name="personnes" min="1" max="20" step="1" inputmode="numeric" autocomplete="off" />
             </div>
             <div class="reserver-form__field">
-              <label for="date-souhaitee">Date souhaitée pour la 1ère intervention <span class="requis">*</span></label>
-              <input type="date" id="date-souhaitee" name="date-souhaitee" required />
+              <label for="date-souhaitee">Date souhaitée pour la 1ère intervention (facultatif)</label>
+              <input type="date" id="date-souhaitee" name="date-souhaitee" autocomplete="off" />
             </div>
           </div>
 
@@ -214,11 +222,11 @@ const texteBrut = (html: string) =>
             <div class="reserver-form__radio-group">
               <label class="reserver-form__radio">
                 <input type="radio" name="allergies" value="non" required />
-                Non
+                <span>Non</span>
               </label>
               <label class="reserver-form__radio">
                 <input type="radio" name="allergies" value="oui" required />
-                Oui
+                <span>Oui</span>
               </label>
             </div>
           </fieldset>
@@ -235,7 +243,7 @@ const texteBrut = (html: string) =>
                 <div class="reserver-form__checkbox-row">
                   <label class="reserver-form__checkbox">
                     <input type="checkbox" name="options" value={opt.slug} />
-                    {opt.labelFormulaire}
+                    <span>{opt.labelFormulaire}</span>
                   </label>
                   <button type="button" class="reserver-form__info" data-info-target={`info-${opt.slug}`} aria-expanded="false" aria-label={`Détails de l'option ${opt.labelFormulaire}`}>i</button>
                   <span class="reserver-form__tooltip" id={`info-${opt.slug}`} role="tooltip" hidden>
@@ -260,7 +268,24 @@ const texteBrut = (html: string) =>
           <button type="submit" class="reserver-form__submit">Envoyer ma demande</button>
 
           <p class="reserver-form__status" id="reserver-form-status" role="status" aria-live="polite"></p>
+
+          {/* Rassurance au moment de s'engager : rien n'est payé ni figé à l'envoi. */}
+          <p class="reserver-form__rassurance">Aucun paiement en ligne. Réponse personnelle sous 24 h ouvrées.</p>
         </form>
+
+        {/* Confirmation : remplace le formulaire après un envoi réussi (un simple texte sous le bouton passait inaperçu). */}
+        <div class="reserver-form reserver-succes" id="reserver-succes" role="status" tabindex="-1" hidden>
+          <svg class="reserver-succes__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12.3l2.7 2.7L16 9.6" /></svg>
+          <h2 class="reserver__form-title">Votre demande est bien partie</h2>
+          <p class="reserver-succes__texte">
+            Un e-mail de confirmation vient de vous être envoyé. Le Cuistologue vous recontacte personnellement
+            sous 24 h ouvrées pour fixer la date et construire le menu avec vous.
+          </p>
+          <p class="reserver-succes__texte">
+            Une question d'ici là ? Appelez le <a href={site.phone.href}>{site.phone.display}</a>.
+          </p>
+          <a href="/" class="reserver-succes__retour">Retour à l'accueil</a>
+        </div>
       </div>
 
     </div>
@@ -268,73 +293,15 @@ const texteBrut = (html: string) =>
 </BaseLayout>
 
 <script>
-  // Mobile (< 768px) : formule et formulaire en défilement latéral aimanté. Onglets synchronisés avec le geste,
-  // hauteur de la piste calée sur le panneau affiché (pas de grand vide sous la formule, plus courte).
+  import { brancherEnvoi } from "../scripts/envoi-formulaire";
+  import { mesurer } from "../scripts/mesure";
+
+  // Mobile (< 768px) : le détail de la formule est replié, le formulaire arrive juste sous le prix.
   const mobileReserver = window.matchMedia("(max-width: 767px)");
-  const piste = document.getElementById("reserver-piste");
-  const panneaux = piste ? (Array.from(piste.children) as HTMLElement[]) : [];
-  const onglets = Array.from(document.querySelectorAll<HTMLButtonElement>(".reserver__onglet"));
-  const ongletsBarre = document.querySelector<HTMLElement>(".reserver__onglets");
-
-  if (piste && panneaux.length === 2) {
-    let actif = 0;
-
-    const caler = () => {
-      if (!mobileReserver.matches) {
-        piste.style.height = "";
-        return;
-      }
-      piste.style.height = panneaux[actif].offsetHeight + "px";
-    };
-
-    const marquer = (i: number) => {
-      actif = i;
-      onglets.forEach((o, j) => {
-        o.classList.toggle("is-active", j === i);
-        if (j === i) o.setAttribute("aria-current", "step");
-        else o.removeAttribute("aria-current");
-      });
-      caler();
-    };
-
-    const aller = (i: number) => {
-      piste.scrollTo({ left: panneaux[i].offsetLeft - panneaux[0].offsetLeft, behavior: "smooth" });
-      marquer(i);
-      // Si le haut des panneaux est sorti de l'écran, on y remonte (sous les onglets collants).
-      const haut = (ongletsBarre ?? piste).getBoundingClientRect().top;
-      if (haut < 0) window.scrollBy({ top: haut - 8, behavior: "smooth" });
-    };
-
-    document.querySelectorAll<HTMLButtonElement>("[data-panneau]").forEach((b) =>
-      b.addEventListener("click", () => aller(Number(b.dataset.panneau))),
-    );
-
-    let minuterie: number | undefined;
-    piste.addEventListener(
-      "scroll",
-      () => {
-        window.clearTimeout(minuterie);
-        minuterie = window.setTimeout(() => {
-          const i = Math.round(piste.scrollLeft / (panneaux[1].offsetLeft - panneaux[0].offsetLeft || 1));
-          if (i !== actif) marquer(Math.max(0, Math.min(1, i)));
-        }, 80);
-      },
-      { passive: true },
-    );
-
-    // Détail « Chaque session comprend » + options : replié en mobile (la carte tient alors presque sur un écran).
-    const replier = () =>
-      document.querySelectorAll<HTMLDetailsElement>(".reserver__recap-plus").forEach((d) => (d.open = !mobileReserver.matches));
-    replier();
-    mobileReserver.addEventListener("change", replier);
-
-    new ResizeObserver(caler).observe(panneaux[0]);
-    new ResizeObserver(caler).observe(panneaux[1]);
-    mobileReserver.addEventListener("change", caler);
-    caler();
-  }
-
-  import { activerValidationFormulaire } from "../scripts/form-validation";
+  const replier = () =>
+    document.querySelectorAll<HTMLDetailsElement>(".reserver__recap-plus").forEach((d) => (d.open = !mobileReserver.matches));
+  replier();
+  mobileReserver.addEventListener("change", replier);
 
   // Infobulles : :hover/:focus-visible en CSS ; au tap tactile on bascule au clic et on referme au clic ailleurs.
   const boutonsInfo = document.querySelectorAll<HTMLButtonElement>(".reserver-form__info");
@@ -362,9 +329,12 @@ const texteBrut = (html: string) =>
 
   document.addEventListener("click", () => fermerToutesLesInfobulles());
 
+  // Date minimale = aujourd'hui, en heure locale (toISOString() donne la date UTC : la veille, tard le soir en France).
   const inputDate = document.getElementById("date-souhaitee") as HTMLInputElement;
   if (inputDate) {
-    inputDate.min = new Date().toISOString().split("T")[0];
+    const d = new Date();
+    const deuxChiffres = (n: number) => String(n).padStart(2, "0");
+    inputDate.min = `${d.getFullYear()}-${deuxChiffres(d.getMonth() + 1)}-${deuxChiffres(d.getDate())}`;
   }
 
   // Formule par défaut = celle « mise en avant » dans WordPress (valeur du champ caché, posée au build).
@@ -393,18 +363,25 @@ const texteBrut = (html: string) =>
   // le récapitulatif n'affiche que le prix du rythme choisi.
   const radiosRythme = document.querySelectorAll<HTMLInputElement>('input[name="rythme"]');
   const rythmeUrl = params.get("rythme");
-  radiosRythme.forEach((r) => {
-    if (r.value === rythmeUrl) r.checked = true;
-  });
+  const cocherRythmeUrl = () =>
+    radiosRythme.forEach((r) => {
+      if (r.value === rythmeUrl) r.checked = true;
+    });
+  cocherRythmeUrl();
   const rythmeChoisi = () =>
     document.querySelector<HTMLInputElement>('input[name="rythme"]:checked')?.value || "routine";
   function majRythme() {
     const rythme = rythmeChoisi();
-    document.querySelectorAll<HTMLElement>(".reserver__recap-price").forEach((bloc) => {
+    document.querySelectorAll<HTMLElement>(".reserver__recap [data-rythme]").forEach((bloc) => {
       bloc.hidden = bloc.dataset.rythme !== rythme;
     });
   }
-  radiosRythme.forEach((r) => r.addEventListener("change", majRythme));
+  radiosRythme.forEach((r) =>
+    r.addEventListener("change", () => {
+      majRythme();
+      mesurer("rythme_change", { rythme: rythmeChoisi(), emplacement: "reservation" });
+    }),
+  );
   majRythme();
 
   const inputFormuleSlug = document.getElementById("input-formule-slug") as HTMLInputElement;
@@ -422,78 +399,47 @@ const texteBrut = (html: string) =>
     champAllergies?.toggleAttribute("hidden", !aDesAllergies);
     // Obligatoire seulement si « Oui » (un champ requis mais caché bloquerait l'envoi).
     const details = document.getElementById("allergies-details") as HTMLTextAreaElement | null;
-    if (details) {
-      details.required = aDesAllergies;
-      if (!aDesAllergies) champAllergies?.classList.remove("champ--erreur");
-    }
+    if (details) details.required = aDesAllergies;
   }
   radiosAllergies.forEach((r) => r.addEventListener("change", majAllergies));
   majAllergies();
 
-  const form = document.getElementById("reserver-form") as HTMLFormElement;
-  const statusEl = document.getElementById("reserver-form-status");
+  const form = document.getElementById("reserver-form") as HTMLFormElement | null;
 
-  if (form) activerValidationFormulaire(form, ".reserver-form__field, .reserver-form__choix", statusEl);
+  if (form) {
+    brancherEnvoi({
+      form,
+      nom: "reservation",
+      selecteurChamp: ".reserver-form__field, .reserver-form__choix",
+      statusEl: document.getElementById("reserver-form-status"),
+      succesEl: document.getElementById("reserver-succes"),
+      parametresMesure: () => ({ formule: slugValide, rythme: rythmeChoisi() }),
+      donnees: (formData) => ({
+        formule: slugValide,
+        // Rythme ajouté au titre : il apparaît ainsi dans l'objet et le corps des deux e-mails sans toucher au Worker.
+        formuleTitre: [
+          document.querySelector<HTMLElement>("[data-recap-formule]:not([hidden]) .reserver__recap-title")?.textContent || "",
+          document.querySelector<HTMLInputElement>('input[name="rythme"]:checked')?.closest("label")?.textContent?.trim() || "",
+        ].filter(Boolean).join(" · "),
+        rythme: formData.get("rythme"),
+        nom: formData.get("nom"),
+        email: formData.get("email"),
+        telephone: formData.get("telephone"),
+        personnes: formData.get("personnes"),
+        dateSouhaitee: formData.get("date-souhaitee"),
+        commune: formData.get("commune"),
+        options: formData.getAll("options"),
+        allergies: formData.get("allergies"),
+        allergiesDetails: formData.get("allergies-details"),
+        message: formData.get("message"),
+      }),
+    });
 
-  form?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const boutonEnvoyer = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-    const formData = new FormData(form);
-    const turnstileToken = formData.get("cf-turnstile-response");
-    if (!turnstileToken) {
-      if (statusEl) statusEl.textContent = "Vérification anti-spam en cours, réessayez dans un instant.";
-      return;
-    }
-    boutonEnvoyer.disabled = true;
-    if (statusEl) statusEl.textContent = "Envoi en cours...";
-
-    const formuleActuelle = document.querySelector<HTMLElement>("[data-recap-formule]:not([hidden])");
-
-    const data = {
-      type: "reservation",
-      turnstileToken,
-      formule: formData.get("formule"),
-      // Rythme ajouté au titre : il apparaît ainsi dans l'objet et le corps des deux e-mails sans toucher au Worker.
-      formuleTitre: [
-        formuleActuelle?.querySelector(".reserver__recap-title")?.textContent || "",
-        document.querySelector<HTMLInputElement>('input[name="rythme"]:checked')?.closest("label")?.textContent?.trim() || "",
-      ].filter(Boolean).join(" · "),
-      rythme: formData.get("rythme"),
-      nom: formData.get("nom"),
-      email: formData.get("email"),
-      telephone: formData.get("telephone"),
-      personnes: formData.get("personnes"),
-      dateSouhaitee: formData.get("date-souhaitee"),
-      commune: formData.get("commune"),
-      options: formData.getAll("options"),
-      allergies: formData.get("allergies"),
-      allergiesDetails: formData.get("allergies-details"),
-      message: formData.get("message"),
-    };
-
-    try {
-      const res = await fetch("/api/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const resultat = await res.json() as { ok: boolean; erreur?: string };
-
-      if (resultat.ok) {
-        if (statusEl) statusEl.textContent = "Votre demande a bien été envoyée. Vous recevrez une confirmation par e-mail.";
-        (window as any).gtag?.("event", "generate_lead", { form_name: "reservation" });
-        form.reset();
-        majAllergies();
-        majRythme();
-      } else {
-        if (statusEl) statusEl.textContent = "Une erreur est survenue. Réessayez ou contactez-nous directement par téléphone.";
-        boutonEnvoyer.disabled = false;
-      }
-    } catch {
-      if (statusEl) statusEl.textContent = "Une erreur réseau est survenue. Réessayez.";
-      boutonEnvoyer.disabled = false;
-    }
-    // Un jeton Turnstile ne sert qu'une fois : on en redemande un pour un éventuel nouvel essai.
-    (window as any).turnstile?.reset();
-  });
+    // form.reset() remet les valeurs du HTML : on rétablit la formule choisie, le rythme et l'état des allergies.
+    form.addEventListener("envoi-reussi", () => {
+      if (inputFormuleSlug) inputFormuleSlug.value = slugValide;
+      majAllergies();
+      majRythme();
+    });
+  }
 </script>

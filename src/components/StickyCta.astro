@@ -1,0 +1,92 @@
+---
+import "../styles/sticky-cta.css";
+import { site } from "../lib/site-data";
+---
+
+{/* Barre d'action mobile, présente sur toutes les pages de contenu (voir `barreMobile` dans BaseLayout) : réserver ou
+    appeler en un geste, où que l'on soit dans la page.
+    L'ancienne version (sections/accueil/StickyCta.astro, accueil seulement) est dans l'historique Git.
+    - Accueil : apparaît une fois le hero dépassé (le hero porte déjà ses boutons).
+    - Autres pages : visible dès l'ouverture, le téléphone est ainsi à portée dès le premier écran.
+    Elle s'efface quand l'appel à l'action de fin de page ou le pied de page est visible, et tant que le bandeau
+    cookies est ouvert. Aucune dépendance, ≈ 1 Ko de script. */}
+<div class="sticky-cta" id="sticky-cta" aria-hidden="true">
+  <a href="/reserver/" class="sticky-cta__btn sticky-cta__btn--primary" id="sticky-cta-reserver" tabindex="-1">Réserver</a>
+  <a href={site.phone.href} class="sticky-cta__btn sticky-cta__btn--call" tabindex="-1" aria-label={`Appeler le ${site.phone.display}`}>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" />
+    </svg>
+    <span>Appeler</span>
+  </a>
+</div>
+
+<script>
+  const barre = document.getElementById("sticky-cta");
+  const hero = document.querySelector(".hero");
+  // Éléments devant lesquels la barre s'efface : elle ferait doublon avec leurs propres boutons.
+  const fin = Array.from(document.querySelectorAll(".zone-intervention__actions, [data-masque-barre], .footer"));
+  const banniere = document.getElementById("cookie-banner");
+  // Le menu mobile et le panneau « Gérer mes cookies » passent au-dessus de tout : la barre s'efface quand ils sont ouverts.
+  const panneauCookies = document.getElementById("cookie-panel-overlay");
+  const menuMobile = document.getElementById("mobile-menu") ?? document.querySelector(".navbar__mobile-menu");
+  const mobile = window.matchMedia("(max-width: 767px)");
+
+  if (barre) {
+    // Sans hero (toutes les pages sauf l'accueil) : la barre est là dès l'ouverture.
+    let heroDepasse = !hero;
+    const finVisible = new Set<Element>();
+    // Tant que le navigateur n'a pas dit ce qui est à l'écran, la barre reste cachée : pas d'apparition furtive
+    // au chargement par-dessus un bloc qui porte déjà ces boutons.
+    let positionsConnues = fin.length === 0;
+
+    const majVisibilite = () => {
+      const couverte =
+        (banniere && !banniere.hidden) ||
+        (panneauCookies && !panneauCookies.hidden) ||
+        menuMobile?.classList.contains("is-open");
+      const visible = mobile.matches && positionsConnues && heroDepasse && finVisible.size === 0 && !couverte;
+      barre.classList.toggle("is-visible", visible);
+      barre.setAttribute("aria-hidden", String(!visible));
+      barre.querySelectorAll("a").forEach((a) => a.setAttribute("tabindex", visible ? "0" : "-1"));
+    };
+
+    if (hero) {
+      new IntersectionObserver(([entree]) => {
+        heroDepasse = !entree.isIntersecting && entree.boundingClientRect.top < 0;
+        majVisibilite();
+      }).observe(hero);
+    }
+
+    const obsFin = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => (e.isIntersecting ? finVisible.add(e.target) : finVisible.delete(e.target)));
+      positionsConnues = true;
+      majVisibilite();
+    });
+    fin.forEach((el) => obsFin.observe(el));
+
+    const surChangement = new MutationObserver(majVisibilite);
+    if (banniere) surChangement.observe(banniere, { attributes: true, attributeFilter: ["hidden"] });
+    if (panneauCookies) surChangement.observe(panneauCookies, { attributes: true, attributeFilter: ["hidden"] });
+    if (menuMobile) surChangement.observe(menuMobile, { attributes: true, attributeFilter: ["class"] });
+    mobile.addEventListener("change", majVisibilite);
+    majVisibilite();
+
+    // Page des formules : « Réserver » suit la formule affichée dans le carrousel et le rythme choisi,
+    // au lieu d'ouvrir la formule par défaut.
+    const lienReserver = document.getElementById("sticky-cta-reserver") as HTMLAnchorElement | null;
+    const scene = document.getElementById("pricing-stage");
+    if (lienReserver && scene) {
+      let formule = "";
+      const majLien = () => {
+        const rythme = scene.dataset.mode || "routine";
+        lienReserver.href = formule ? `/reserver/?formule=${formule}&rythme=${rythme}` : `/reserver/?rythme=${rythme}`;
+      };
+      window.addEventListener("formule-vue", (e) => {
+        formule = (e as CustomEvent<{ slug: string }>).detail?.slug || formule;
+        majLien();
+      });
+      new MutationObserver(majLien).observe(scene, { attributes: true, attributeFilter: ["data-mode"] });
+      majLien();
+    }
+  }
+</script>
