@@ -21,6 +21,9 @@ const recaps = formules.map((f) => {
   const [plats, personnes] = f.portions.split(/\s*·\s*/);
   return { ...f, plats, personnes, totalRoutine: enEuros(enNombre(f.routine.prixReduit) * routineAbonnement.sessions) };
 });
+// Formule affichée d'emblée : celle « mise en avant » dans WordPress. Le HTML sort déjà avec la bonne carte visible,
+// sans attendre le script de la page.
+const slugParDefaut = (formules.find((f) => f.misEnAvant) ?? formules[0]).slug;
 const libelleRoutine = `Routine ${routineAbonnement.semaines} semaines`;
 
 // Options rappelées dans le récapitulatif (le formulaire les propose en cases à cocher) : prix après crédit d'impôt.
@@ -63,12 +66,12 @@ const texteBrut = (html: string) =>
       <!-- Les récapitulatifs existent tous ; un seul est affiché selon la formule choisie (lue côté navigateur : site statique). -->
       <aside class="reserver__recap-wrap" aria-label="Votre formule">
         {recaps.map((formule) => (
-          <div class="reserver__recap" data-recap-formule={formule.slug} hidden>
+          <div class="reserver__recap" data-recap-formule={formule.slug} hidden={formule.slug !== slugParDefaut}>
             <p class="reserver__recap-label">Votre formule</p>
             <h2 class="reserver__recap-title">{formule.titre}</h2>
 
             <div class="reserver__recap-pricing">
-              <div class="reserver__recap-price" data-rythme="ponctuel">
+              <div class="reserver__recap-price" data-rythme="ponctuel" hidden>
                 <p class="reserver__recap-rythme">Session unique</p>
                 <p class="reserver__recap-amount">
                   <span class="reserver__recap-amount-value">{montant(formule.ponctuelle.prixReduit)}</span>
@@ -156,7 +159,7 @@ const texteBrut = (html: string) =>
         <!-- Envoi : scripts/envoi-formulaire.ts (validation par champ, anti-spam à la demande, /api/send). -->
         <!-- action/method explicites : sans JavaScript, le formulaire ne doit jamais partir en GET (données personnelles dans l'URL). -->
         <form class="reserver-form" id="reserver-form" action="/api/send" method="post" data-telephone={site.phone.display}>
-          <input type="hidden" name="formule" id="input-formule-slug" value={(formules.find((f) => f.misEnAvant) ?? formules[0]).slug} />
+          <input type="hidden" name="formule" id="input-formule-slug" value={slugParDefaut} />
 
           <div class="reserver-form__head">
             <h2 class="reserver__form-title">Vos informations</h2>
@@ -176,6 +179,12 @@ const texteBrut = (html: string) =>
                 <span>{libelleRoutine}</span>
               </label>
             </div>
+            {/* Affichage immédiat : ce script s'exécute pendant la lecture de la page, avant le premier affichage. Il pose la
+                formule et le rythme demandés dans l'adresse (?formule=, ?rythme=) et replie le détail sur mobile, sans
+                attendre le script principal (qui refait ensuite les mêmes réglages et branche le reste).
+                Astro ne hache pas les scripts is:inline : son empreinte est déclarée dans astro.config.mjs (scriptDirective.hashes),
+                à recalculer si ce script change d'un seul caractère. */}
+            <script is:inline>(function(){try{var p=new URLSearchParams(location.search),f=p.get("formule"),r=p.get("rythme"),c=document.querySelectorAll("[data-recap-formule]"),i,ok=false;if(f){for(i=0;i<c.length;i++)if(c[i].getAttribute("data-recap-formule")===f)ok=true;if(ok)for(i=0;i<c.length;i++)c[i].hidden=c[i].getAttribute("data-recap-formule")!==f}if(r==="ponctuel"||r==="routine"){var b=document.querySelectorAll(".reserver__recap [data-rythme]");for(i=0;i<b.length;i++)b[i].hidden=b[i].getAttribute("data-rythme")!==r;var o=document.querySelector('input[name="rythme"][value="'+r+'"]');if(o)o.checked=true}if(window.matchMedia("(max-width: 767px)").matches){var d=document.querySelectorAll(".reserver__recap-plus");for(i=0;i<d.length;i++)d[i].open=false}}catch(e){}})();</script>
           </fieldset>
 
           <div class="reserver-form__row">
@@ -352,7 +361,8 @@ const texteBrut = (html: string) =>
   });
 
   if (![...recaps].some((r) => r.dataset.recapFormule === slugChoisi)) {
-    const premier = recaps[0];
+    // Formule inconnue dans l'adresse : on garde la formule par défaut, déjà affichée.
+    const premier = [...recaps].find((r) => r.dataset.recapFormule === slugParDefaut) ?? recaps[0];
     if (premier) {
       premier.hidden = false;
       slugValide = premier.dataset.recapFormule || slugParDefaut;

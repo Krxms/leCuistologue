@@ -80,7 +80,11 @@ export default defineConfig({
         resources: ["'self'", "https://www.googletagmanager.com", "https://challenges.cloudflare.com"],
         // Script en ligne de BaseLayout.astro (écran d'accueil une fois par visite) : Astro ne hache pas les scripts
         // is:inline, son empreinte est donc déclarée ici. À recalculer si ce script change d'un seul caractère.
-        hashes: ["sha256-KCnh6Ps5orIAubllr1oNdzi5zhkDacwIrFJR85FNCdI="],
+        // Second script en ligne : /reserver/ (formule et rythme posés avant le premier affichage), même règle.
+        hashes: [
+          "sha256-KCnh6Ps5orIAubllr1oNdzi5zhkDacwIrFJR85FNCdI=",
+          "sha256-HxkLrgrSIFONX8PdSE3x+8ouiOChKB+KRlfG9/v4uSM=",
+        ],
       },
     },
   },
