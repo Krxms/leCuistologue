@@ -8,6 +8,7 @@
  */
 
 import { getCollection } from "astro:content";
+import { REQUETES_WORDPRESS } from "./requetes-wordpress";
 import { requeteCms, texte, paragraphes, enHtml, assainir, enTexteBrut, estLeDefaut } from "./cms";
 import {
   formules as formulesDefaut,
@@ -137,25 +138,11 @@ async function chargerAccueil(): Promise<ContenuAccueil> {
   const [pageWp, prestationsWp] = await Promise.all([
     requeteCms<PageAccueilWp>(
       "accueil",
-      `{ page(id: "/accueil/", idType: URI) { accueilValeursEtOffre {
-        valeursTitre valeursTitreAccent
-        valeur1Titre valeur1Texte valeur2Titre valeur2Texte valeur3Titre valeur3Texte valeur4Titre valeur4Texte
-        offreTitre offreTitreAccent offreAccroche offreChapeau offreListeTitre
-        offrePrixLabel offrePrixValeur offrePrixUnite offrePromoAfficher offrePromoTexte
-      }
-      accueilHautDePage {
-        heroTitreDebut heroTitreAccent heroTitreFin heroDescription heroBoutonPrincipal heroBoutonSecondaire heroZone
-        presentationTitre presentationAccroche presentationTexte presentationItalique presentationBouton
-      }
-      accueilBasDePage {
-        cmTitre cmTitreAccent cmSousTitre cmEtape1Titre cmEtape1Texte cmEtape2Titre cmEtape2Texte cmEtape3Titre cmEtape3Texte
-        temoignagesTitre temoignagesTitreAccent temoignagesMessageVide
-        zoneTitre zoneTexte zoneNote zoneNoteLien zoneBouton
-      } } }`,
+      REQUETES_WORDPRESS.accueil,
     ),
     requeteCms<PageAccueilWp>(
       "prestations",
-      `{ prestations(first: 50, where: { orderby: { field: MENU_ORDER, order: ASC } }) { nodes { title } } }`,
+      REQUETES_WORDPRESS.prestations,
     ),
   ]);
 
@@ -328,13 +315,9 @@ export function getAPropos(): Promise<ContenuAPropos> {
 }
 
 async function chargerAPropos(): Promise<ContenuAPropos> {
-  const petalesChamps = [1, 2, 3, 4, 5]
-    .map((n) => `petale${n}Titre petale${n}Contenu petale${n}Accroche`)
-    .join(" ");
   const donnees = await requeteCms<{ page?: { pageAPropos?: Record<string, unknown> | null; aProposPresse?: Record<string, unknown> | null } | null }>(
     "a-propos",
-    `{ page(id: "/le-cuistologue/", idType: URI) { pageAPropos { titre sousTitre ${petalesChamps} }
-      aProposPresse { presseAfficher presseTitre presseJournal presseDate presseTitreArticle presseUrl presseLienTexte } } }`,
+    REQUETES_WORDPRESS.aPropos,
   );
   const c = donnees?.page?.pageAPropos ?? {};
   const pr = donnees?.page?.aProposPresse ?? {};
@@ -400,10 +383,7 @@ export function getFormules(): Promise<Formule[]> {
 async function chargerFormules(): Promise<Formule[]> {
   const donnees = await requeteCms<{ formules?: Noeuds<FormuleWp> }>(
     "formules",
-    `{ formules(first: 20, where: { orderby: { field: MENU_ORDER, order: ASC } }) { nodes {
-      slug title champsFormule { portions duree ponctuelPrixPlein ponctuelPrixReduit routinePrixPlein routinePrixReduit misEnAvant }
-      contenuFormule { inclus }
-    } } }`,
+    REQUETES_WORDPRESS.formules,
   );
   const noeuds = (donnees?.formules?.nodes ?? []).filter((n) => texte(n.slug, "") && texte(n.title, ""));
   if (noeuds.length === 0) return formulesDefaut;
@@ -450,9 +430,7 @@ export function getOptions(): Promise<OptionPetitPlus[]> {
 async function chargerOptions(): Promise<OptionPetitPlus[]> {
   const donnees = await requeteCms<{ options?: Noeuds<OptionWp> }>(
     "options",
-    `{ options(first: 20, where: { orderby: { field: MENU_ORDER, order: ASC } }) { nodes {
-      slug title champsOption { labelFormulaire prix prixReduit corps precision carte }
-    } } }`,
+    REQUETES_WORDPRESS.options,
   );
   const noeuds = (donnees?.options?.nodes ?? []).filter((n) => texte(n.slug, "") && texte(n.title, ""));
   if (noeuds.length === 0) return optionsDefaut;
@@ -511,7 +489,7 @@ async function chargerFaq(): Promise<QuestionFaq[]> {
   // Brouillon, privé ou corbeille = masqué : seules les questions publiées sont renvoyées.
   const donnees = await requeteCms<{ questions?: Noeuds<{ title?: string; champsQuestion?: { reponse?: string } | null }> }>(
     "faq",
-    `{ questions(first: 100, where: { orderby: { field: MENU_ORDER, order: ASC } }) { nodes { title champsQuestion { reponse } } } }`,
+    REQUETES_WORDPRESS.faq,
   );
   const items = (donnees?.questions?.nodes ?? [])
     .map((n) => {
@@ -573,9 +551,7 @@ async function chargerJournal(): Promise<ArticleJournal[]> {
   const [donnees, locaux] = await Promise.all([
     requeteCms<{ posts?: Noeuds<ArticleWp> }>(
       "journal",
-      `{ posts(first: 100, where: { status: PUBLISH, orderby: { field: DATE, order: DESC } }) { nodes {
-        slug title excerpt content date modified champsArticle { seoTitre seoDescription }
-      } } }`,
+      REQUETES_WORDPRESS.journal,
     ),
     getCollection("journal", ({ data }) => !data.draft),
   ]);

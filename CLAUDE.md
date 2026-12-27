@@ -108,9 +108,11 @@ juste #comment-ca-marche, sinon le lien casse depuis les autres pages).
   wrangler.jsonc committé volontairement pour empêcher Cloudflare
   d'auto-ajouter l'adaptateur SSR @astrojs/cloudflare au déploiement.
 - Build command: npm run build — Output directory: dist
-- Rebuild : push GitHub → déploiement automatique. Pas encore de
-  webhook WordPress → Cloudflare pour rebuild à la publication (à
-  faire si le rythme de publication du client le justifie).
+- Rebuild : push GitHub → déploiement automatique. Une modification
+  publiée dans WordPress relance aussi un build, sans commit : signal
+  envoyé par l'extension WordPress à chaque enregistrement
+  (/api/contenu-modifie), plus un contrôle toutes les 15 minutes en
+  filet de sécurité. Détail dans docs/wordpress/README.md.
 
 ## Piège connu, déjà rencontré une fois — ne pas reproduire
 

@@ -1,6 +1,7 @@
 /// <reference types="@cloudflare/workers-types" />
 
 import { site } from "../src/lib/site-data";
+import { REQUETES_WORDPRESS } from "../src/lib/requetes-wordpress";
 
 interface Env {
   RESEND_API_KEY: string;
@@ -59,7 +60,8 @@ const WORDPRESS_GRAPHQL = "https://cms.lecuistologue.fr/graphql";
 /** Doit correspondre à l'entrée de triggers.crons dans wrangler.json. */
 const CRON_CONTENU = "*/15 * * * *";
 
-/** Un segment par type de contenu ; une liste (id + date de modification) suffit à détecter ajout, édition, passage en brouillon et suppression. */
+/** Alerte : une liste (id + date de modification) par type de contenu. Elle change à chaque ajout, enregistrement,
+    passage en brouillon ou suppression, et coûte une requête légère. Elle dit « quelque chose a été enregistré ». */
 const SEGMENTS_WORDPRESS: Record<string, string> = {
   pages: `{ pages(first: 50) { nodes { id modified } } }`,
   formules: `{ formules(first: 50) { nodes { id modified } } }`,
@@ -69,51 +71,189 @@ const SEGMENTS_WORDPRESS: Record<string, string> = {
   articles: `{ posts(first: 200) { nodes { id modified } } }`,
 };
 
-/** Empreinte du contenu publié. Null si WordPress est injoignable (on ne déclenche rien dans ce cas). */
-async function empreinteWordPress(): Promise<string | null> {
-  const morceaux: string[] = [];
-  for (const [nom, requete] of Object.entries(SEGMENTS_WORDPRESS)) {
-    let res: Response;
-    try {
-      res = await fetch(WORDPRESS_GRAPHQL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: requete }),
-        signal: AbortSignal.timeout(10_000),
-      });
-    } catch {
-      return null;
-    }
+/** Clés de l'état mémorisé (KV AVIS_ETAT). */
+const ETAT_ALERTE = "wordpress";
+const ETAT_CONTENU = "wordpress-contenu";
+/** Présent quand l'alerte vient de changer : le passage suivant relit le contenu une fois de plus, même sans
+    nouvelle alerte. WordPress enregistre parfois un contenu en deux temps (le texte, puis les champs ACF) dans la
+    même seconde, donc sous la même date de modification : sans cette relecture, la seconde moitié passerait inaperçue. */
+const ETAT_A_CONFIRMER = "wordpress-a-confirmer";
+
+/** Lit WordPress en une requête. Null si WordPress est injoignable. */
+async function lireWordPress(requete: string): Promise<{ data?: Record<string, unknown>; errors?: unknown[] } | null> {
+  try {
+    const res = await fetch(WORDPRESS_GRAPHQL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: requete }),
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!res.ok) return null;
-    const json = (await res.json()) as { data?: unknown; errors?: unknown[] };
-    // Type de contenu pas encore créé dans WordPress : segment constant, sans effet.
-    morceaux.push(`${nom}:${json.errors?.length ? "absent" : JSON.stringify(json.data)}`);
+    return (await res.json()) as { data?: Record<string, unknown>; errors?: unknown[] };
+  } catch {
+    return null;
   }
-  const octets = new TextEncoder().encode(morceaux.join("|"));
-  const hash = await crypto.subtle.digest("SHA-256", octets);
+}
+
+async function sha256(texte: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texte));
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Cron fréquent (gratuit : une requête GraphQL par segment) : un build n'est lancé que si le contenu a réellement changé. */
-async function verifierContenuWordPress(env: Env): Promise<void> {
-  const actuel = await empreinteWordPress();
-  if (actuel === null) return;
+/** « { racine(...) { ... } } » → « racine(...) { ... } », pour regrouper plusieurs requêtes en une. */
+const sansAccolades = (requete: string) => requete.trim().slice(1, -1).trim();
 
-  const precedent = await env.AVIS_ETAT.get("wordpress");
-  if (precedent === null) {
-    // Premier passage : on mémorise sans reconstruire.
-    await env.AVIS_ETAT.put("wordpress", actuel);
-    return;
+const racine = (requete: string, defaut: string) => /^\{\s*(\w+)/.exec(requete)?.[1] ?? defaut;
+
+/** Empreinte d'alerte, calculée depuis une réponse qui contient les segments. */
+function empreinteAlerte(data: Record<string, unknown>): Promise<string> {
+  const morceaux = Object.entries(SEGMENTS_WORDPRESS).map(([nom, requete]) => {
+    const r = racine(requete, nom);
+    return `${nom}:${JSON.stringify({ [r]: data[r] })}`;
+  });
+  return sha256(morceaux.join("|"));
+}
+
+/** Empreinte d'alerte seule (une requête légère). Null si WordPress est injoignable. */
+async function empreinteWordPress(): Promise<string | null> {
+  const segments = Object.entries(SEGMENTS_WORDPRESS);
+  const tout = await lireWordPress(`{ ${segments.map(([, requete]) => sansAccolades(requete)).join(" ")} }`);
+  if (tout === null) return null;
+  if (!tout.errors?.length && tout.data) return empreinteAlerte(tout.data);
+
+  // Un type de contenu manque dans WordPress : la requête groupée est refusée en bloc, on lit segment par segment.
+  const morceaux: string[] = [];
+  for (const [nom, requete] of segments) {
+    const json = await lireWordPress(requete);
+    if (json === null) return null;
+    // Type de contenu pas encore créé dans WordPress : segment constant, sans effet.
+    morceaux.push(`${nom}:${json.errors?.length ? "absent" : JSON.stringify(json.data)}`);
   }
-  if (precedent === actuel) return;
+  return sha256(morceaux.join("|"));
+}
 
+/**
+ * Alerte + contenu, lus dans la même requête pour décrire le même instant.
+ * Le contenu est celui que le build lit (mêmes requêtes, src/lib/requetes-wordpress.ts) : son empreinte ne change
+ * que si quelque chose d'affiché sur le site a changé. Null si WordPress est injoignable ou si la requête est
+ * refusée (champ absent de WordPress) : on s'en tient alors à l'alerte.
+ */
+async function instantaneWordPress(): Promise<{ alerte: string; contenu: string } | null> {
+  const contenus = Object.entries(REQUETES_WORDPRESS);
+  const requete = [
+    ...Object.values(SEGMENTS_WORDPRESS).map(sansAccolades),
+    ...contenus.map(([nom, r]) => `c_${nom}: ${sansAccolades(r)}`),
+  ].join(" ");
+  const tout = await lireWordPress(`{ ${requete} }`);
+  if (!tout || tout.errors?.length || !tout.data) return null;
+  const data = tout.data;
+  return {
+    alerte: await empreinteAlerte(data),
+    contenu: await sha256(contenus.map(([nom]) => `${nom}:${JSON.stringify(data[`c_${nom}`])}`).join("|")),
+  };
+}
+
+/** Lance le build. Faux si le déclencheur est absent ou refuse l'appel (rien n'est alors mémorisé : on réessaiera). */
+async function lancerBuild(env: Env): Promise<boolean> {
+  if (!env.DEPLOY_HOOK_URL) {
+    console.error("[wp-cron] DEPLOY_HOOK_URL absent : build non déclenché.");
+    return false;
+  }
   const res = await fetch(env.DEPLOY_HOOK_URL, { method: "POST" });
   if (!res.ok) {
     console.error("[wp-cron] Deploy hook refusé :", res.status);
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Vérification du contenu (gratuite). Appelée par le signal de WordPress à chaque enregistrement, et par le cron en
+ * filet de sécurité. Deux temps :
+ *  1. l'alerte (une requête légère) : rien n'a été enregistré depuis le dernier passage → on s'arrête là ;
+ *  2. sinon le contenu : un build n'est lancé que si ce que le site affiche a changé. Un enregistrement sans
+ *     changement (« Mettre à jour » cliqué pour rien) ne relance donc pas de build.
+ */
+async function verifierContenuWordPress(env: Env): Promise<void> {
+  const alerte = await empreinteWordPress();
+  if (alerte === null) return;
+
+  const [alertePrecedente, contenuPrecedent, aConfirmer] = await Promise.all([
+    env.AVIS_ETAT.get(ETAT_ALERTE),
+    env.AVIS_ETAT.get(ETAT_CONTENU),
+    env.AVIS_ETAT.get(ETAT_A_CONFIRMER),
+  ]);
+  // Rien d'enregistré dans WordPress depuis le dernier passage, et rien à confirmer.
+  if (alertePrecedente === alerte && contenuPrecedent !== null && aConfirmer === null) return;
+
+  const instantane = await instantaneWordPress();
+
+  // Premier passage (ou état vidé) : on mémorise sans reconstruire, le site vient d'être déployé.
+  if (alertePrecedente === null) {
+    await env.AVIS_ETAT.put(ETAT_ALERTE, instantane?.alerte ?? alerte);
+    if (instantane) await env.AVIS_ETAT.put(ETAT_CONTENU, instantane.contenu);
     return;
   }
-  await env.AVIS_ETAT.put("wordpress", actuel);
+
+  if (instantane === null) {
+    // Contenu illisible (WordPress a flanché entre les deux lectures, ou un champ lu par le site n'existe pas
+    // dans WordPress) : on s'en tient à l'alerte, comme avant. Mieux vaut un build de trop qu'un site pas à jour.
+    if (alertePrecedente === alerte) return;
+    if (!(await lancerBuild(env))) return;
+    await env.AVIS_ETAT.put(ETAT_ALERTE, alerte);
+    console.log("[wp-cron] contenu WordPress modifié (alerte seule) : build déclenché.");
+    return;
+  }
+
+  // Empreinte du contenu pas encore mémorisée (première vérification après cette mise à jour du Worker).
+  if (contenuPrecedent === null && alertePrecedente === instantane.alerte) {
+    await env.AVIS_ETAT.put(ETAT_CONTENU, instantane.contenu);
+    return;
+  }
+
+  // L'alerte vient de changer : le passage suivant confirmera. Sinon, c'était la confirmation : elle est faite.
+  const alerteChangee = alertePrecedente !== instantane.alerte;
+  const noterConfirmation = () =>
+    alerteChangee ? env.AVIS_ETAT.put(ETAT_A_CONFIRMER, "1") : env.AVIS_ETAT.delete(ETAT_A_CONFIRMER);
+
+  // Enregistré dans WordPress, mais rien de ce que le site affiche n'a changé : pas de build.
+  if (contenuPrecedent === instantane.contenu) {
+    await noterConfirmation();
+    if (alerteChangee) {
+      await env.AVIS_ETAT.put(ETAT_ALERTE, instantane.alerte);
+      console.log("[wp-cron] enregistrement sans changement de contenu : pas de build.");
+    }
+    return;
+  }
+
+  if (!(await lancerBuild(env))) return;
+  // Le contenu d'abord : si une écriture suivante échoue, le passage suivant constate « sans changement » et termine.
+  await env.AVIS_ETAT.put(ETAT_CONTENU, instantane.contenu);
+  await env.AVIS_ETAT.put(ETAT_ALERTE, instantane.alerte);
+  await noterConfirmation();
   console.log("[wp-cron] contenu WordPress modifié : build déclenché.");
+}
+
+/** Deux vérifications par signal, espacées de ce délai ; un nouveau signal reçu entre-temps est couvert par la seconde. */
+const DELAI_SIGNAL_S = 15;
+
+/** /api/contenu-modifie : signal envoyé par WordPress dès qu'un contenu est enregistré (extension décrite dans
+    docs/wordpress/README.md). Sans secret, volontairement : l'appel ne transmet rien et ne décide de rien, il demande
+    seulement la vérification que le cron fait déjà. Un build ne part que si le contenu publié a réellement changé. */
+async function handleContenuModifie(env: Env, ctx: ExecutionContext): Promise<Response> {
+  // Au plus une série de vérifications par fenêtre : protège WordPress et les quotas contre des appels répétés.
+  const verrou = new Request(`${site.url}/__signal-contenu`);
+  if (await caches.default.match(verrou)) return reponseJson({ ok: true, verification: "deja-prevue" }, 202);
+  ctx.waitUntil(
+    (async () => {
+      await caches.default.put(verrou, new Response("1", { headers: { "Cache-Control": `max-age=${DELAI_SIGNAL_S}` } }));
+      await verifierContenuWordPress(env);
+      // Seconde lecture : couvre un enregistrement pas encore visible à la première, ou arrivé pendant la fenêtre.
+      await new Promise((resolve) => setTimeout(resolve, DELAI_SIGNAL_S * 1000));
+      await verifierContenuWordPress(env);
+    })(),
+  );
+  return reponseJson({ ok: true, verification: "lancee" }, 202);
 }
 
 /* ── Compteurs anonymes : combien de demandes et d'étapes de formulaire, jour par jour ──
@@ -413,7 +553,7 @@ async function handleSend(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/send" && request.method === "POST") {
@@ -430,11 +570,16 @@ export default {
       return handleCompte(request, env);
     }
 
+    if (url.pathname === "/api/contenu-modifie" && request.method === "POST") {
+      return handleContenuModifie(env, ctx);
+    }
+
     return env.ASSETS.fetch(request);
   },
 
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
-    // Deux crons (wrangler.json) : quotidien = avis Google (API payante), fréquent = contenu WordPress.
+    // Deux crons (wrangler.json) : quotidien = avis Google (API payante), fréquent = contenu WordPress (filet de
+    // sécurité du signal /api/contenu-modifie : enregistrement manqué, article programmé qui passe en ligne).
     if (controller.cron === CRON_CONTENU) {
       await verifierContenuWordPress(env);
     } else {
