@@ -171,20 +171,43 @@
   z-index: 0;
 }
 
-@media (min-width: 1024px) and (max-width: 1210px) {
+/* Boutons du bandeau, règle commune aux bandeaux À propos, FAQ et Producteurs :
+   - à partir de 1211px : côte à côte, jamais à la ligne (la marge intérieure se resserre avec la largeur) ;
+   - de 835 à 1210px : l'un sous l'autre, de même largeur, pour ne jamais passer sur la photo ;
+   - en dessous de 835px : bandeau centré, sans photo (même seuil que le bandeau de la page Formules) ;
+   - en dessous de 768px : l'un sous l'autre, de même largeur.
+   Les seuils en « .98px » évitent un trou entre deux paliers sur les écrans zoomés (largeurs à virgule). */
+@media (min-width: 1211px) {
   .a-propos-cta__actions {
-    width: 600px;
+    flex-wrap: nowrap;
+  }
+
+  .a-propos-cta__btn {
+    padding-inline: clamp(1rem, calc(2.62vw - 13.7px), 1.5rem);
   }
 }
 
-@media (min-width: 835px) and (max-width: 1023px) {
+@media (min-width: 835px) and (max-width: 1210.98px) {
+  .a-propos-cta__actions {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+  }
+
+  .a-propos-cta__title {
+    text-wrap: balance;
+  }
+}
+
+@media (min-width: 835px) and (max-width: 1023.98px) {
   .a-propos-cta {
     padding-top: clamp(0rem, calc(27.0635rem + -2.6455vw), 5rem);
     padding-inline: clamp(0rem, calc(8.1190rem + -0.7937vw), 1.5rem);
   }
 }
 
-@media (max-width: 834px) {
+@media (max-width: 834.98px) {
   .a-propos-cta {
     min-height: auto;
     flex-direction: column;
@@ -218,5 +241,14 @@
   .a-propos-cta__arrow,
   .a-propos-cta__photo {
     display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .a-propos-cta__actions {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
   }
 }
