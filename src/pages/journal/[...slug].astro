@@ -29,6 +29,7 @@ const articleJsonLd = {
   publisher: { "@id": `${site.url}/#business` },
   mainEntityOfPage: url,
   inLanguage: "fr-FR",
+  ...(post.image ? { image: new URL(post.image.src, site.url).href } : {}),
 };
 
 const breadcrumbJsonLd = {
@@ -46,6 +47,7 @@ const breadcrumbJsonLd = {
   title={post.title}
   seoTitle={post.seoTitle ?? `${post.title} | Le Cuistologue`}
   description={post.seoDescription ?? post.description}
+  image={post.image?.src}
   jsonLd={[articleJsonLd, breadcrumbJsonLd]}
 >
   <article class="journal-post">
@@ -62,6 +64,20 @@ const breadcrumbJsonLd = {
       <time class="journal-post__date" datetime={post.date.toISOString()}>
         {dateFmt.format(post.date)}
       </time>
+
+      {post.image && (
+        <img
+          class="journal-post__cover"
+          src={post.image.src}
+          srcset={post.image.srcset}
+          sizes={post.image.srcset ? "(max-width: 767px) 100vw, 672px" : undefined}
+          width={post.image.width}
+          height={post.image.height}
+          alt={post.image.alt}
+          fetchpriority="high"
+          decoding="async"
+        />
+      )}
 
       <div class="journal-post__body" set:html={post.html} />
 

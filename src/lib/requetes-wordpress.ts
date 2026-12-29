@@ -40,5 +40,6 @@ export const REQUETES_WORDPRESS = {
   faq: `{ questions(first: 100, where: { orderby: { field: MENU_ORDER, order: ASC } }) { nodes { title champsQuestion { reponse } } } }`,
   journal: `{ posts(first: 100, where: { status: PUBLISH, orderby: { field: DATE, order: DESC } }) { nodes {
     slug title excerpt content date modified champsArticle { seoTitre seoDescription }
+    featuredImage { node { sourceUrl(size: LARGE) srcSet(size: LARGE) altText mediaDetails { width height } } }
     } } }`,
 } as const;

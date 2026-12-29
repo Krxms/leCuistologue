@@ -103,12 +103,42 @@ export function lienInterne(href: string): string {
   return `${chemin}/${suite}`;
 }
 
-function attribut(attributs: string, nom: string): string | null {
-  const m = attributs.match(new RegExp(`(?:^|\\s)${nom}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
-  return m ? (m[1] ?? m[2] ?? "") : null;
+/** WordPress écrit « & » sous forme d'entité dans les attributs (adresses d'images surtout) : on revient au caractère avant de ré-échapper. */
+function decoderAttribut(valeur: string): string {
+  return valeur
+    .replace(/&(?:#0*38|#x0*26|amp);/gi, "&")
+    .replace(/&(?:#0*34|quot);/gi, '"')
+    .replace(/&(?:#0*39|apos);/gi, "'");
 }
 
-/** Ne garde qu'une liste blanche de balises et d'attributs ; tout le reste est retiré (scripts, styles, classes, commentaires). */
+function attribut(attributs: string, nom: string): string | null {
+  const m = attributs.match(new RegExp(`(?:^|\\s)${nom}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
+  return m ? decoderAttribut(m[1] ?? m[2] ?? "") : null;
+}
+
+/** Largeur d'affichage du corps d'un article (voir journal-post.css) : sert au navigateur à choisir la bonne taille d'image. */
+const TAILLES_IMAGE = "(max-width: 767px) 100vw, 672px";
+
+/** `srcset` de WordPress : gardé seulement si chaque adresse est en https et chaque descripteur valide. */
+function srcsetSur(valeur: string | null): string | null {
+  if (!valeur) return null;
+  const candidats = valeur.split(/,\s+/).map((c) => c.trim()).filter(Boolean);
+  if (candidats.length === 0) return null;
+  for (const candidat of candidats) {
+    const m = candidat.match(/^(\S+)\s+(\d+(?:\.\d+)?[wx])$/);
+    if (!m || !/^https:\/\//i.test(m[1])) return null;
+  }
+  return candidats.join(", ");
+}
+
+function dimension(valeur: string | null): string | null {
+  return valeur && /^\d{1,5}$/.test(valeur) ? valeur : null;
+}
+
+/**
+ * Ne garde qu'une liste blanche de balises et d'attributs ; tout le reste est retiré (scripts, styles, classes, commentaires).
+ * Seule exception aux classes : le bloc « Galerie » de WordPress devient `<figure class="galerie">` pour être mis en grille.
+ */
 export function assainir(html: string): string {
   const sansBruit = html
     .replace(/<!--[\s\S]*?-->/g, "")
@@ -130,10 +160,23 @@ export function assainir(html: string): string {
         const src = lienSur(attribut(attributs, "src") ?? "", false);
         if (!src || !/^https:/i.test(src)) return "";
         const alt = attribut(attributs, "alt") ?? "";
-        return `<img src="${echapper(src)}" alt="${echapper(alt)}" loading="lazy" decoding="async">`;
+        const srcset = srcsetSur(attribut(attributs, "srcset"));
+        const largeur = dimension(attribut(attributs, "width"));
+        const hauteur = dimension(attribut(attributs, "height"));
+        return (
+          `<img src="${echapper(src)}"` +
+          (srcset ? ` srcset="${echapper(srcset)}" sizes="${TAILLES_IMAGE}"` : "") +
+          (largeur && hauteur ? ` width="${largeur}" height="${hauteur}"` : "") +
+          ` alt="${echapper(alt)}" loading="lazy" decoding="async">`
+        );
+      }
+      if (tag === "figure" && /\bwp-block-gallery\b/.test(attribut(attributs, "class") ?? "")) {
+        return '<figure class="galerie">';
       }
       return `<${tag}>`;
     })
+    // Bloc vidé par le nettoyage (vidéo intégrée, par exemple) : pas de cadre vide dans la page.
+    .replace(/<figure(?: class="galerie")?>\s*<\/figure>/g, "")
     .trim();
 }
 

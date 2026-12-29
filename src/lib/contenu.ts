@@ -8,6 +8,7 @@
  */
 
 import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
 import { REQUETES_WORDPRESS } from "./requetes-wordpress";
 import { requeteCms, texte, paragraphes, enHtml, assainir, enTexteBrut, estLeDefaut } from "./cms";
 import {
@@ -515,6 +516,15 @@ export function faqJsonLd(items: QuestionFaq[]) {
 
 /* ══════════════════════════ Journal ══════════════════════════ */
 
+/** Image de couverture d'un article : « image mise en avant » dans WordPress, `cover` dans un fichier Markdown. */
+export interface ImageArticle {
+  src: string;
+  srcset?: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
 export interface ArticleJournal {
   /** Fin d'URL : /journal/<id>/ */
   id: string;
@@ -526,6 +536,7 @@ export interface ArticleJournal {
   updated?: Date;
   /** Corps en HTML assaini. */
   html: string;
+  image?: ImageArticle;
 }
 
 interface ArticleWp {
@@ -536,6 +547,28 @@ interface ArticleWp {
   date?: string;
   modified?: string;
   champsArticle?: { seoTitre?: string; seoDescription?: string } | null;
+  featuredImage?: {
+    node?: {
+      sourceUrl?: string;
+      srcSet?: string;
+      altText?: string;
+      mediaDetails?: { width?: number; height?: number } | null;
+    } | null;
+  } | null;
+}
+
+/** Image mise en avant de WordPress → couverture ; rien si elle manque ou n'est pas en https. */
+function imageWp(n: ArticleWp, titre: string): ImageArticle | undefined {
+  const image = n.featuredImage?.node;
+  const src = texte(image?.sourceUrl, "");
+  if (!/^https:\/\//i.test(src)) return undefined;
+  const { width, height } = image?.mediaDetails ?? {};
+  return {
+    src,
+    srcset: texte(image?.srcSet, "") || undefined,
+    alt: texte(image?.altText, titre),
+    ...(width && height ? { width, height } : {}),
+  };
 }
 
 const ARTICLES_EXCLUS = new Set(["hello-world", "bonjour-tout-le-monde"]);
@@ -560,6 +593,9 @@ async function chargerJournal(): Promise<ArticleJournal[]> {
 
   // Articles Markdown du dépôt : conservés tant qu'ils n'ont pas été recréés dans WordPress (même adresse = WordPress l'emporte).
   for (const post of locaux) {
+    const couverture = post.data.cover
+      ? await getImage({ src: post.data.cover, width: Math.min(1344, post.data.cover.width), format: "webp" })
+      : null;
     articles.set(post.id, {
       id: post.id,
       title: post.data.title,
@@ -569,6 +605,16 @@ async function chargerJournal(): Promise<ArticleJournal[]> {
       date: post.data.date,
       updated: post.data.updated,
       html: post.rendered?.html ?? "",
+      ...(couverture
+        ? {
+            image: {
+              src: couverture.src,
+              alt: post.data.coverAlt ?? post.data.title,
+              width: couverture.attributes.width,
+              height: couverture.attributes.height,
+            },
+          }
+        : {}),
     });
   }
 
@@ -592,6 +638,7 @@ async function chargerJournal(): Promise<ArticleJournal[]> {
       date,
       updated: modifie && modifie.getTime() - date.getTime() > 24 * 3600 * 1000 ? modifie : undefined,
       html,
+      image: imageWp(n, title),
     });
   }
 

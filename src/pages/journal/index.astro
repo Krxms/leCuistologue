@@ -33,12 +33,27 @@ const dateFmt = new Intl.DateTimeFormat("fr-FR", {
         <ul class="journal__list">
           {posts.map((post) => (
             <li class="journal__item">
-              <a href={`/journal/${post.id}/`} class="journal__link">
-                <h2 class="journal__item-title">{post.title}</h2>
-                <p class="journal__item-desc">{post.description}</p>
-                <time class="journal__item-date" datetime={post.date.toISOString()}>
-                  {dateFmt.format(post.date)}
-                </time>
+              <a href={`/journal/${post.id}/`} class:list={["journal__link", post.image && "journal__link--image"]}>
+                {post.image && (
+                  <img
+                    class="journal__item-image"
+                    src={post.image.src}
+                    srcset={post.image.srcset}
+                    sizes={post.image.srcset ? "(max-width: 767px) 100vw, 240px" : undefined}
+                    width={post.image.width}
+                    height={post.image.height}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <div class="journal__item-texte">
+                  <h2 class="journal__item-title">{post.title}</h2>
+                  <p class="journal__item-desc">{post.description}</p>
+                  <time class="journal__item-date" datetime={post.date.toISOString()}>
+                    {dateFmt.format(post.date)}
+                  </time>
+                </div>
               </a>
             </li>
           ))}

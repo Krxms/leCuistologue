@@ -52,6 +52,16 @@
   color: #9a9a92;
 }
 
+.journal-post__cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 26rem;
+  margin-top: 2rem;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
 .journal-post__body {
   margin-top: 2.5rem;
   font-family: var(--font-body);
@@ -100,6 +110,69 @@
   color: var(--color-gold);
 }
 
+/* Photos insérées dans WordPress (blocs « Image » et « Galerie ») : mêmes arrondis que les cartes du site, légende discrète. */
+.journal-post__body figure {
+  margin: 2rem 0;
+}
+
+.journal-post__body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+
+.journal-post__body figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--color-ink-soft);
+}
+
+.journal-post__body .galerie {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.journal-post__body .galerie figure {
+  margin: 0;
+}
+
+.journal-post__body .galerie img {
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* Nombre impair de photos : la première prend toute la largeur. */
+.journal-post__body .galerie > figure:first-of-type:nth-last-of-type(odd) {
+  grid-column: 1 / -1;
+}
+
+.journal-post__body .galerie > figure:first-of-type:nth-last-of-type(odd) img {
+  aspect-ratio: 16 / 9;
+}
+
+/* Légende de la galerie entière : sous la grille. */
+.journal-post__body .galerie > figcaption {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.journal-post__body blockquote {
+  margin: 2rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--color-gold);
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+.journal-post__body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
 .journal-post__back {
   display: inline-block;
   margin-top: 3rem;
@@ -116,5 +189,13 @@
 
   .journal-post__body {
     font-size: 1rem;
+  }
+
+  .journal-post__cover {
+    margin-top: 1.5rem;
+  }
+
+  .journal-post__body .galerie {
+    gap: 0.5rem;
   }
 }
